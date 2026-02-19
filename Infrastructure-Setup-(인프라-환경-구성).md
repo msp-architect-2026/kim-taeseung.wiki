@@ -1,1 +1,0 @@
-* 노드 명세서 (Master 1대, Worker 2대, GitLab Server 1대 및 IP 할당표)
