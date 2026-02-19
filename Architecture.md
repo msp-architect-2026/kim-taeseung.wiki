@@ -28,7 +28,7 @@ Kube-Fortune 프로젝트는 시스템의 확장성과 유지보수성을 극대
 데이터가 사용자로부터 출발하여 클러스터 내부를 거쳐 외부 AI에 도달하기까지의 과정을 3단계로 정의했습니다.
 
 ### 📥 3-1. Inbound Traffic (사용자 요청 유입)
-- 사용자의 모든 웹 요청(HTTP/80)은 클러스터의 단일 진입점인 **Ingress Controller (Nginx)**로 들어옵니다.
+- 사용자의 모든 웹 요청(HTTP/80)은 클러스터의 단일 진입점인 Ingress Controller (Nginx)로 들어옵니다.
 - Ingress는 **경로 기반 라우팅(Path-based Routing)**을 수행합니다.
   - 루트 경로 (`/`) ➡️ `Frontend Service` 로 트래픽 라우팅
   - API 경로 (`/api`) ➡️ `Backend Service` 로 트래픽 라우팅
