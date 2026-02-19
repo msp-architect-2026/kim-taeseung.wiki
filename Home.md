@@ -1,5 +1,45 @@
-* 프로젝트 기획 의도 ("왜 이 프로젝트를 만들었는가?")
+# 🔮 Project: Kube-Fortune 
 
-* 주요 기능 요약 (개발자 사주풀이, 인프라 무드등)
+> **개발자를 위한 AI 운세 & 인프라 무드등 대시보드** > 온프레미스 Kubernetes 환경에서 MSA 기반 웹 애플리케이션을 구축하고, GitOps 파이프라인과 외부 AI API(Gemini) 연동을 통해 하이브리드 클라우드 아키텍처를 구현한 프로젝트입니다.
 
-* 전체 아키텍처 다이어그램 
+---
+
+## 1. 프로젝트 개요 (Overview)
+**Kube-Fortune**은 단순한 운세 서비스를 넘어, 클러스터의 상태를 유머러스하게 시각화하여 개발자들에게 소소한 즐거움을 제공하는 웹 애플리케이션입니다. 
+
+관심사 분리(Separation of Concerns) 원칙에 따라 프론트엔드(React)와 백엔드(Flask)를 독립적인 마이크로서비스로 구성하여 `fortune-ns` 네임스페이스에 격리 배포했습니다. 코드의 변경부터 인프라 반영까지 사람의 개입이 없는 완전한 **GitOps(ArgoCD)** 파이프라인을 구축하였으며, 하이브리드 통신 환경을 설계하여 폐쇄망 내부의 파드가 외부 Public AI API와 안전하게 통신하도록 구성했습니다.
+
+## 2. 기획 의도 및 핵심 목표 (Core Objectives)
+MSP 솔루션 아키텍트 관점에서 다음 5가지 핵심 인프라 기술을 검증하고 구현하는 데 목적을 두었습니다.
+
+1. **모니터링의 시각화 (Observability):** Metrics Server를 통해 파드의 CPU/Memory 데이터를 수집하고, 이를 직관적인 상태 메시지로 변환하여 대시보드에 구현.
+2. **하이브리드 네트워크 (Connectivity):** Ingress를 통한 외부 트래픽 유입(Inbound) 제어 및 K8s 파드에서 외부 AI API로의 아웃바운드(Outbound) 라우팅 설계.
+3. **CI/CD 및 GitOps (Automation):** GitLab Runner(Docker Executor)와 ArgoCD를 연계한 무중단 배포 파이프라인 완성.
+4. **아키텍처 호환성 (ARM64 Compatibility):** MacBook M5(Apple Silicon) 환경의 제약을 극복하고, 멀티 아키텍처(`linux/arm64`) 도커 이미지 빌드 및 클러스터 프로비저닝 능력 입증.
+5. **고가용성 및 장애 대응 (High Availability):** 파드 분산 배치 및 노드 강제 종료 테스트를 통한 시스템의 자가 치유(Self-Healing) 능력 검증.
+
+## 3. 주요 서비스 기능 (Features)
+- **💻 개발자 맞춤형 AI 사주풀이:** 이름, 생년월일 등의 정보를 입력하면 Google Gemini API가 프롬프트 엔지니어링을 거쳐 '버그', '배포', '코드 리뷰' 등의 IT 용어로 풀이된 운세 제공.
+- **🚥 인프라 무드등 (Infra Mood Lamp):** K8s API를 호출하여 현재 응답 중인 파드의 리소스 상태를 파악하고, "서버가 월급 루팡 중입니다 💤" 등의 유쾌한 메시지로 상태 표시.
+- **⚖️ 로드밸런싱 시각화 (LB Badge):** 사용자 접속 시 응답을 처리한 실제 Worker Node와 파드의 이름을 배지 형태로 실시간 출력.
+
+## 4. 기술 스택 (Tech Stack)
+
+| Category | Technology Stack | Description |
+| :--- | :--- | :--- |
+| **Infrastructure** | K8s (kubeadm), Docker, Metrics Server | Mac M5 기반 ARM64 온프레미스 클러스터 |
+| **CI/CD (GitOps)** | GitLab CE, GitLab Runner, ArgoCD, Helm | 소스 관리, 도커 빌드, K8s 리소스 패키징 및 동기화 |
+| **Network & Security** | Ingress-Nginx, K8s Secret, ConfigMap | L7 라우팅, API Key 암호화 보관 및 환경변수 주입 |
+| **Application (MSA)** | React.js (Vite), Python (Flask) | 무상태(Stateless) 프론트엔드 및 API 중계 백엔드 |
+| **External Service** | Google Gemini API | 하이브리드 연동을 통한 AI 텍스트 생성 |
+
+## 5. 📚 프로젝트 문서 목차 (Wiki Index)
+상세한 구축 과정과 아키텍처 설계 내용은 아래 링크를 통해 확인하실 수 있습니다.
+
+* [1. Architecture (아키텍처 설계 및 트래픽 흐름)](#)
+* [2. Infrastructure Setup (클러스터 구성 및 명세)](#)
+* [3. CI/CD & GitOps Pipeline (배포 자동화)](#)
+* [4. Troubleshooting (문제 해결 및 회고)](#)
+
+---
+**Architect & Developer:** 김태승
