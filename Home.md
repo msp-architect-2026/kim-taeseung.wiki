@@ -44,7 +44,7 @@ MSP 솔루션 아키텍트 관점에서 다음 5가지 핵심 인프라 기술�
 
 * [1. Architecture (아키텍처 설계 및 트래픽 흐름)](Architecture)
 * [2. Infrastructure Setup (클러스터 구성 및 명세)](Infrastructure-Setup)
-* [3. CI/CD Pipeline (배포 자동화)](CI/CD-Pipeline)
+* [3. CI/CD Pipeline (배포 자동화)](CI-CD-Pipeline)
 * [4. Troubleshooting (문제 해결 및 회고)](Troubleshooting)
 
 ---
