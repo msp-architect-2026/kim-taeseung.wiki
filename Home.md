@@ -27,7 +27,7 @@ MSP 솔루션 아키텍트 관점에서 다음 5가지 핵심 인프라 기술�
 
 | Category | Technology Stack | Description |
 | :--- | :--- | :--- |
-| **Infrastructure** | K8s (kubeadm), Docker, Metrics Server | Mac M5 기반 ARM64 온프레미스 클러스터 |
+| **Infrastructure** | K8s (kubeadm), Docker, Metrics Server | ARM64 온프레미스 클러스터 |
 | **CI/CD (GitOps)** | GitLab CE, GitLab Runner, ArgoCD, Helm | 소스 관리, 도커 빌드, K8s 리소스 패키징 및 동기화 |
 | **Network & Security** | Ingress-Nginx, K8s Secret, ConfigMap | L7 라우팅, API Key 암호화 보관 및 환경변수 주입 |
 | **Application (MSA)** | React.js (Vite), Python (Flask) | 무상태(Stateless) 프론트엔드 및 API 중계 백엔드 |
