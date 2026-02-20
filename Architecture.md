@@ -5,7 +5,7 @@ Kube-Fortune 프로젝트는 시스템의 확장성과 유지보수성을 극대
 ---
 
 ## 1. 전체 시스템 아키텍처 도면
-*<img width="1201" height="761" alt="base final drawio" src="https://github.com/user-attachments/assets/0d608af6-1620-4470-aa22-bd90ff8b3e47" />*
+*<img width="1201" height="761" alt="Kube-Fortune Architecture Topology" src="https://github.com/user-attachments/assets/14dce592-f724-407a-889b-5437007e94bb" />*
 > **[도면 설명]** K8s 클러스터 내부 논리적 구조와 외부 Public 망(Gemini API)과의 통신 흐름을 나타낸 전체 구성도입니다.
 
 ---
