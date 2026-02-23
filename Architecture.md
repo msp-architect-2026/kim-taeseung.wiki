@@ -42,24 +42,24 @@ Kube-Fortune 프로젝트는 시스템의 확장성과 유지보수성을 극대
 
 **📤 [Client ➡️ Backend] Fortune Request Payload**
   ```json
-{
-  "name": "홍길동",
-  "birthday": "1990-01-01",
-  "birth_time": "14:00",
-  "role": "백엔드"
-}
-```
+  {
+    "name": "홍길동",
+    "birthday": "1990-01-01",
+    "birth_time": "14:00",
+    "role": "백엔드"
+  }
+  ```
 **🔄 Backend Internal Process**
 1. **Metrics API 호출:** ServiceAccount 토큰을 사용하여 K8s 내부 `metrics.k8s.io` 리소스 조회.
 2. **Gemini API 호출:** 수신한 Payload에 페르소나 컨텍스트 주입 후 전송.
 
 **📥 [Backend ➡️ Client] Fortune Response Payload**
-```json
-{
-  "name": "홍길동",
-  "role": "백엔드",
-  "has_time": true,
-  "fortune": "오늘의 배포운: 별 5개... \n## PART 2\n재물운: 오늘은...",
-  "pod": "fortune-backend-5d4f9b-xxxx"
-}
-```
+  ```json
+  {
+    "name": "홍길동",
+    "role": "백엔드",
+    "has_time": true,
+    "fortune": "오늘의 배포운: 별 5개... \n## PART 2\n재물운: 오늘은...",
+    "pod": "fortune-backend-5d4f9b-xxxx"
+  }
+  ```
