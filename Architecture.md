@@ -26,7 +26,6 @@ Kube-Fortune 프로젝트는 시스템의 확장성과 유지보수성을 극대
 * **보안성 (Security):** 모든 외부 요청은 Ingress를 통해서만 들어오며, Backend 파드는 ClusterIP로 보호되는 2-Tier 보안 구조를 채택했습니다.
 * **플랫폼 호환성 (ARM64):** 모든 이미지를 `linux/arm64` 아키텍처로 통일하여 ARM64 환경 호환성 문제를 원천 차단했습니다.
 
----
 
 ## 5. API 명세 및 데이터베이스 스키마 (API & Database Schema)
 
@@ -47,7 +46,6 @@ Kube-Fortune 프로젝트는 시스템의 확장성과 유지보수성을 극대
 1. **`users` Table:** `id` (PK), `nickname` (Unique), `created_at`
 2. **`fortunes` Table:** `id` (PK), `nickname` (Index), `person_name`, `role`, `birthday`, `fortune_text` (LongText), `pod`, `saved_at`
 
----
 
 ## 💡 6. Architectural Decisions & Trade-offs (아키텍처적 의사결정)
 
