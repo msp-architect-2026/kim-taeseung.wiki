@@ -48,15 +48,15 @@
 ### ⚛️ Frontend: React.js + Vite + Tailwind CSS
 * **Vite 도입 배경 (vs Webpack/CRA):** 전통적인 Create React App(Webpack 기반)은 모듈이 많아질수록 빌드 속도가 현저히 느려집니다. 빠른 CI/CD 파이프라인(도커 이미지 빌드)을 위해, 최신 브라우저의 네이티브 ESM을 활용하여 콜드 스타트와 빌드 속도를 극단적으로 끌어올린 차세대 빌드 툴 `Vite`를 채택했습니다.
 * **Tailwind CSS 도입 배경:** 별도의 CSS 파일을 오가며 클래스명을 짓는 데 에너지를 쏟기보다, HTML 태그 내부에 유틸리티 클래스를 직관적으로 조립하는 `Tailwind CSS`를 도입했습니다. 이를 통해 컴포넌트의 모듈화를 가속화하고, 런타임 오버헤드가 없는 가벼운 반응형 웹 UI를 신속하게 구축했습니다.
-* **무상태(Stateless) 컨테이너:** 빌드된 정적 에셋(HTML/JS/CSS)은 Nginx를 통해 서빙되며, 서버 단에 어떠한 사용자 정보도 저장하지 않기 때문에 K8s 오토스케일링(HPA) 작동 시 파드를 10개, 100개로 무한히 복제해도 에러가 발생하지 않는 완벽한 확장성을 가집니다.
 
 ### 🐍 Backend: Python Flask + Gunicorn (WSGI)
 * **Python Flask 도입 배경:** 사주풀이 로직을 처리하기 위해 Google Gemini API와 연동해야 했습니다. AI 및 데이터 생태계 지원이 가장 압도적인 언어가 Python이며, 그중에서도 무거운 Spring Boot나 Django 대신 마이크로서비스(API 중계) 구축에 최적화된 경량 웹 프레임워크인 `Flask`를 채택해 컨테이너의 무게를 줄였습니다.
 * **Gunicorn 도입 배경:** Flask에 내장된 기본 개발용 서버는 한 번에 하나의 요청만 처리할 수 있어 실제 K8s 운영 환경(Production)에는 적합하지 않습니다. 따라서 클라이언트의 수많은 동시 접속 요청을 여러 개의 워커(Worker) 프로세스로 분산시켜 안정적으로 처리해 주는 Python WSGI HTTP 서버인 `Gunicorn`을 결합하여 백엔드의 동시성 처리 능력을 확보했습니다.
 
-### 💾 LocalStorage (상태 관리 전략)
-* **도입 배경 (vs RDBMS):** 로그인과 사주 보관함 기능을 위해 DB(MySQL 등)를 클러스터에 올리면 데이터 영속성(Persistent Volume) 관리가 필요해집니다. 이는 한정된 ARM64 온프레미스 자원을 소모하고 파드의 무상태성을 해칩니다. 따라서 데이터 저장의 책임을 클라이언트 브라우저(`localStorage`)로 위임하여 서버 부하를 제로(0)로 만들고, 핵심 인프라 검증에 자원을 집중하는 Trade-off를 선택했습니다.
-
+### 💾 Database: MySQL & K8s Persistent Volume (상태 관리 전략의 진화)
+* **초기 PoC 설계 (Stateless):** 프로젝트 초기에는 K8s 인프라(오토스케일링, L7 라우팅) 검증에 집중하기 위해 DB 없이 브라우저의 `localStorage`를 활용한 무상태(Stateless) 아키텍처를 채택했습니다.
+* **아키텍처 진화 (Stateful 전환):** 인프라 코어 검증 완료 후, 엔터프라이즈 환경에서 필수적인 '데이터 영속성(Persistence)'을 증명하기 위해 클러스터 내부에 **MySQL**을 배포했습니다. 
+* **K8s Storage (PV/PVC) 활용:** 데이터베이스 컨테이너가 죽거나 재시작될 때 데이터가 날아가는 휘발성 문제를 해결하기 위해, K8s의 `Persistent Volume (PV)`과 `Persistent Volume Claim (PVC)` 리소스를 생성하고 마운트하여 진정한 의미의 **Stateful 아키텍처**를 완성했습니다.
 
 ## 5. 외부 서비스 연동 (External Service)
 
