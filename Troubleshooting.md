@@ -4,7 +4,7 @@
 
 ---
 
-## 🚨 Issue 1. AI 응답 잘림(Truncation) 및 UI 렌더링 실패 현상
+## Issue 1. AI 응답 잘림(Truncation) 및 UI 렌더링 실패 현상
 
 ### 🛑 증상 (Symptom)
 * 사주풀이 결과를 요청했을 때, 응답 텍스트가 중간(PART 1의 배포운)에서 뚝 끊기는 현상이 발생했습니다.
@@ -25,7 +25,7 @@
 
 ---
 
-## 🚨 Issue 2. 온프레미스 DinD 환경의 BuildKit 레지스트리 인증 및 HTTPS 통신 거부 장애
+## Issue 2. 온프레미스 DinD 환경의 BuildKit 레지스트리 인증 및 HTTPS 통신 거부 장애
 
 ### 🛑 증상 (Symptom)
 GitLab CI/CD 파이프라인의 `build-and-push` 단계에서 두 가지 치명적인 에러가 연속으로 발생했습니다.
