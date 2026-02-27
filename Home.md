@@ -50,3 +50,5 @@ MSP 솔루션 아키텍트 관점에서 다음 5가지 핵심 인프라 기술�
 3. [🖥️ Infrastructure Setup (클러스터 구성 및 환경 명세)](Infrastructure-Setup)
 4. [🚀 CI/CD Pipeline (배포 자동화 및 GitOps)](CI-CD-Pipeline)
 5. [🔥 Troubleshooting (문제 해결 및 회고)](Troubleshooting)
+6. [📈 Scenario & Testing (시스템 시나리오 및 검증)](Scenario-and-Testing)
+7. [📝 Meetings & Feedback (회의록 및 피드백)](Meetings-and-Feedback)
