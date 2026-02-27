@@ -63,3 +63,61 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 ### 💡 아키텍트의 시선 (Trade-off & Next Step)
 이번 장애를 통해 `sed`를 활용한 텍스트 치환 방식의 취약성을 확인했습니다. 관리 포인트 증가 문제를 해결하기 위해, 향후에는 **Kustomize** 또는 **Helm**과 같은 K8s 네이티브 템플릿 엔진을 도입할 예정입니다. `kustomize edit set image` 명령어를 사용하여 보다 구조적이고 선언적인 GitOps 환경으로 이행할 것입니다.
+
+---
+
+## 🚨 Issue 4. GitOps 선언적 배포 원칙과 Secret 보안 관리의 충돌 해결
+
+### 🛑 증상 (Symptom)
+* **사전 예방된 이슈:** ArgoCD가 매니페스트를 자동 배포하도록 `argocd-app.yaml`을 구성할 때, `recurse: true` 옵션으로 인해 Git에 있는 템플릿 형태의 `secret.yaml`까지 배포될 위험 감지.
+* **예상 결과:** 관리자가 CLI로 주입한 실제 Gemini API Key가 Git의 빈 값(`BASE64_ENCODED_KEY_HERE`)으로 덮어씌워져 앱 마비 및 네임스페이스 미생성으로 인한 동기화 실패(Sync Fail) 예상.
+
+### 🕵️‍♂️ 원인 분석 (Root Cause)
+* **GitOps 철학과의 마찰:** "Git이 유일한 진실의 원천(SSOT)"이라는 원칙과 "민감 키는 Git에 올리지 않는다"는 보안 원칙의 충돌.
+* **ArgoCD 동작 특성:** 수동 주입한 Secret을 'Out of Sync'로 간주하여 Git의 빈 상태로 복제(Overwrite)하려 함.
+
+### 🛠️ 해결책 (Resolution)
+* **명시적 예외 처리 (Exclude):** `argocd-app.yaml`의 `spec.source.directory` 하위에 `exclude: | secret.yaml` 옵션을 추가하여 Secret 리소스를 배포 대상에서 완전히 격리.
+* **동기화 옵션 튜닝:** `syncOptions`에 `CreateNamespace=true` 및 `ApplyOutOfSyncOnly=true`를 선언하여 배포 유연성 확보.
+
+### 💡 아키텍트의 시선 (Trade-off & Next Step)
+현재는 `exclude`를 통해 보안을 지켰으나, Secret이 형상 관리에서 누락되는 "절반의 GitOps" 상태입니다. 향후 **SealedSecrets(Bitnami)** 또는 **External Secrets Operator**를 도입하여, 암호화된 매니페스트를 Git에 안전하게 커밋하고 K8s 내부에서 복호화하는 '완전한 GitOps 보안 체계'로 고도화할 계획입니다.
+
+---
+
+## 🚨 Issue 5. CNI(Flannel) 부팅 레이스 컨디션에 의한 ArgoCD 연결 장애
+
+### 🛑 증상 (Symptom)
+* `argocd repo add` 실행 시 `connection refused` 에러 발생.
+* `argocd-repo-server` 파드가 `Init:CrashLoopBackOff` 상태로 정지되어 저장소 연결 불가.
+
+### 🕵️‍♂️ 원인 분석 (Root Cause)
+* **네트워크 플러그인(CNI)과의 타이밍 이슈:** VM 재부팅 시 Flannel이 서브넷 설정 파일(`/run/flannel/subnet.env`)을 생성하기 전, ArgoCD 파드가 네트워크 할당을 요청함.
+* **레이스 컨디션(Race Condition):** 네트워크 준비 미비로 인해 파드 초기화가 실패하고 무한 재시작 루프에 빠짐.
+
+### 🛠️ 해결책 (Resolution)
+* **상태 확인 및 강제 재시작:** Flannel 로그에서 `Wrote subnet file...` 메시지를 확인(네트워크 복구 완료)한 뒤, 실패 루프에 갇린 `argocd-repo-server` 및 `applicationset-controller` 파드를 `kubectl delete pod`로 삭제.
+* **정상화 유도:** 레플리카셋(ReplicaSet)이 정상 네트워크 위에서 파드를 다시 생성하도록 유도하여 해결.
+
+### 💡 아키텍트의 시선 (Trade-off & Next Step)
+파드 강제 재시작은 임시방편이며 클러스터 복원력(Resilience)을 저하시킵니다. 향후 **initContainers**를 활용하여 파드 기동 전 쉘 스크립트로 네트워크 설정 파일의 존재 여부를 폴링(Polling) 대기하도록 매니페스트를 방어적으로 설계할 필요가 있습니다.
+
+---
+
+## 🚨 Issue 6. Containerd 보안 정책 충돌 및 ImagePull 인증 에러 (403 Forbidden)
+
+### 🛑 증상 (Symptom)
+* ArgoCD 배포 시작 후 Backend/Frontend 파드 모두 `ImagePullBackOff` 발생.
+* 로그 확인 결과 `http: server gave HTTP response to HTTPS client` 및 `403 Forbidden` 에러 연달아 발생.
+
+### 🕵️‍♂️ 원인 분석 (Root Cause)
+* **Containerd v2.x의 엄격한 HTTPS 정책:** 워커 노드의 containerd(v2.2.1)가 모든 통신에 HTTPS를 강제함. 기존 `hosts.toml` 설정이 버전 호환성 문제로 무시됨.
+* **Private Registry 인증 누락:** GitLab Registry가 비공개 저장소임에도 워커 노드가 익명(Anonymous) 접근을 시도하여 403 에러 발생.
+
+### 🛠️ 해결책 (Resolution)
+* **Containerd 설정 직접 제어:** 모든 노드의 `/etc/containerd/config.toml`에 `insecure_skip_verify = true` 속성을 하드코딩하고 데몬 재시작하여 HTTP 접근 강제 허용.
+* **K8s imagePullSecret 도입:** GitLab PAT를 활용해 `docker-registry` 타입의 Secret(`gitlab-registry-secret`)을 생성하고, `deployment.yaml`의 `imagePullSecrets`에 명시하여 인증 정보 주입.
+* **Git 동기화 복구:** CI 봇의 백그라운드 커밋과 로컬 브랜치 충돌 발생 시, `git fetch` 및 `git reset --hard origin/main`으로 형상을 맞춘 뒤 재배포.
+
+### 💡 아키텍트의 시선 (Trade-off & Next Step)
+노드 확장 시 수동 설정이 필요한 현재 방식은 확장성이 떨어집니다. 궁극적으로는 **Let's Encrypt 사설 인증서 체계**를 도입하여 Insecure 설정을 원천 제거하거나, 노드 프로비저닝을 자동화하는 **Ansible 플레이북** 내에 해당 로직을 내재화(Infrastructure as Code)하여 자동화 수준을 높여야 합니다.
