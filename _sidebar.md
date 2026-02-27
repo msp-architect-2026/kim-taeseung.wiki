@@ -35,6 +35,11 @@
 * [Issue 5. CNI 부팅 레이스 컨디션 및 ArgoCD 연결 장애](Troubleshooting#issue-5-cniflannel-부팅-레이스-컨디션에-의한-argocd-연결-장애)
 * [Issue 6. Containerd 403 장애 및 ImagePull 인증 에러](Troubleshooting#issue-6-containerd-보안-정책-충돌-및-imagepull-인증-에러-403-forbidden)
 
+## 📈 Scenario & Testing
+* [🚀 부하 테스트 (Load Testing)](Scenario#부하-테스트-load-testing)
+* [🛡️ 고가용성 테스트 (HA & Failover)](Scenario#고가용성-테스트-ha--failover)
+* [📊 자원 사용량 분석 (Resource Analysis)](Scenario#자원-사용량-분석-resource-analysis)
+
 ## 📝 Meetings & Feedback
 * [📅 주간 회의록 (Weekly Sync)](Meetings-and-Feedback#주간-회의록-weekly-sync)
 * [💡 멘토링 및 코드 리뷰 (Mentoring & Review)](Meetings-and-Feedback#멘토링-및-코드-리뷰-mentoring--review)
