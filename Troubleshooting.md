@@ -46,7 +46,7 @@ GitLab CI/CD 파이프라인의 `build-and-push` 단계에서 두 가지 치명�
 
 ---
 
-## 🚨 Issue 3. GitOps 매니페스트 동기화(sed) 누락 및 443 포트 차단 장애
+## Issue 3. GitOps 매니페스트 동기화(sed) 누락 및 443 포트 차단 장애
 
 ### 🛑 증상 (Symptom)
 CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어 **성공(✅ Passed)** 마크를 띄웠으나, 실제 저장소의 `deployment.yaml` 파일에는 아무런 변경 사항이 반영되지 않았고 자동 커밋도 생성되지 않았습니다.
@@ -66,7 +66,7 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 ---
 
-## 🚨 Issue 4. GitOps 선언적 배포 원칙과 Secret 보안 관리의 충돌 해결
+## Issue 4. GitOps 선언적 배포 원칙과 Secret 보안 관리의 충돌 해결
 
 ### 🛑 증상 (Symptom)
 * **사전 예방된 이슈:** ArgoCD가 매니페스트를 자동 배포하도록 `argocd-app.yaml`을 구성할 때, `recurse: true` 옵션으로 인해 Git에 있는 템플릿 형태의 `secret.yaml`까지 배포될 위험 감지.
@@ -85,7 +85,7 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 ---
 
-## 🚨 Issue 5. CNI(Flannel) 부팅 레이스 컨디션에 의한 ArgoCD 연결 장애
+## Issue 5. CNI(Flannel) 부팅 레이스 컨디션에 의한 ArgoCD 연결 장애
 
 ### 🛑 증상 (Symptom)
 * `argocd repo add` 실행 시 `connection refused` 에러 발생.
@@ -104,7 +104,7 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 ---
 
-## 🚨 Issue 6. Containerd 보안 정책 충돌 및 ImagePull 인증 에러 (403 Forbidden)
+## Issue 6. Containerd 보안 정책 충돌 및 ImagePull 인증 에러 (403 Forbidden)
 
 ### 🛑 증상 (Symptom)
 * ArgoCD 배포 시작 후 Backend/Frontend 파드 모두 `ImagePullBackOff` 발생.
