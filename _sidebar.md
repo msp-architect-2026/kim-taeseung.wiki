@@ -34,3 +34,8 @@
 * [Issue 4. GitOps 선언적 배포와 Secret 보안 충돌](Troubleshooting#issue-4-gitops-선언적-배포-원칙과-secret-보안-관리의-충돌-해결)
 * [Issue 5. CNI 부팅 레이스 컨디션 및 ArgoCD 연결 장애](Troubleshooting#issue-5-cniflannel-부팅-레이스-컨디션에-의한-argocd-연결-장애)
 * [Issue 6. Containerd 403 장애 및 ImagePull 인증 에러](Troubleshooting#issue-6-containerd-보안-정책-충돌-및-imagepull-인증-에러-403-forbidden)
+
+## 📝 Meetings & Feedback
+* [📅 주간 회의록 (Weekly Sync)](Meetings-and-Feedback#주간-회의록-weekly-sync)
+* [💡 멘토링 및 코드 리뷰 (Mentoring & Review)](Meetings-and-Feedback#멘토링-및-코드-리뷰-mentoring--review)
+* [✅ 피드백 반영 및 개선 (Action Items)](Meetings-and-Feedback#피드백-반영-및-개선-action-items)
