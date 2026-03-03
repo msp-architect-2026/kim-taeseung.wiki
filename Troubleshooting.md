@@ -133,13 +133,32 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 ### 🕵️‍♂️ 원인 분석 (Root Cause)
 이 문제는 노드 재부팅 시 발생하는 레이스 컨디션(Race Condition)과 강제 네트워크 갱신에 따른 **사이드 이펙트(Side Effect)**가 복합적으로 작용했습니다.
+
 * **CNI 브릿지 충돌 및 데드락:** 재부팅 시 기존 IP 대역을 점유한 `cni0` 브릿지가 삭제되지 않아 `kubelet`이 Flannel 설정을 무한정 기다리는 교착 상태에 빠짐.
 * **서비스 디스커버리(CoreDNS) 마비:** 수동으로 네트워크를 재구축했으나, 기존 CoreDNS 파드들은 이전 네트워크 환경의 잔재로 인해 내부 DNS 해석 요청에 응답하지 못함.
 * **라우팅 테이블 미갱신 및 TLS 인증 문제:** `kube-proxy`가 갱신된 네트워크 도로망(`iptables`)을 인지하지 못해 Metrics Server의 통신이 차단됨. 또한 온프레미스 특성상 Metrics Server가 `kubelet`의 사설 인증서를 신뢰하지 못하는 문제 발생.
 
 ### 🛠️ 해결책 (Resolution)
+
 * **Ansible Playbook을 통한 자가 치유(Self-healing) 로직 배포:** `k8s-node-recovery.yml` 플레이북을 작성하여, 부팅 시 `containerd` 가동 직전 꼬인 CNI 브릿지와 캐시를 자동 청소하는 `cni-cleanup.service`(Systemd)를 전체 노드에 영구 이식.
+
+* **Flannel wait 데드락 제거:** 기존에 `kubelet`이 Flannel의 `subnet.env` 파일 생성을 무한 대기하도록 설정한 `10-flannel-wait.conf`를 Ansible로 제거. kubelet ↔ Flannel 간 순환 의존(circular dependency)을 차단하고, `cni-cleanup.service`가 더 안전하게 역할을 대체하도록 개선.
+
 * **네트워크 갱신 파이프라인 추가:** Ansible 플레이북의 마지막 단계에 `kubectl rollout restart` 명령어를 추가하여 CNI 초기화 시 CoreDNS와 `kube-proxy`도 자동으로 최신 네트워크 정보를 업데이트하도록 개선.
+  * 이 때 `kubectl`을 마스터 노드에 위임(`delegate_to`)하는 Task에 `KUBECONFIG` 환경변수를 명시적으로 주입하지 않으면 `become: no` 전환 시 kubeconfig 경로를 찾지 못하는 문제가 발생하여 아래와 같이 보완:
+    ```yaml
+    environment:
+      KUBECONFIG: /home/ubuntu/.kube/config
+    ```
+
+* **Ansible SSH 인증 설정:** `hosts.ini` 작성 시 SSH 키 기반 인증(`ansible_ssh_private_key_file`)과 sudo 비밀번호(`ansible_become_pass`)를 명시적으로 설정해야 Playbook이 정상 실행됨. 미설정 시 각각 `Permission denied (publickey,password)` 및 `Missing sudo password` 오류 발생.
+  ```ini
+  [k8s_nodes:vars]
+  ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+  ansible_ssh_private_key_file=~/.ssh/ansible_key
+  ansible_become_pass=<sudo_비밀번호>
+  ```
+
 * **Metrics Server TLS 검증 우회:** `metrics-server` Deployment 설정(`args`)에 `--kubelet-insecure-tls` 플래그를 추가하여 사설 인증서 검증 단계를 통과하도록 조치.
 
 ### 💡 아키텍트의 시선 (Trade-off & Next Step)
