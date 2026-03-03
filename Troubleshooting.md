@@ -124,7 +124,7 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 ---
 
-## 🚨 Issue 7. 노드 재부팅 시 CNI 네트워크 데드락 및 연쇄 통신 장애 (CoreDNS, Metrics Server) 해결 및 IaC 자동화
+## Issue 7. 노드 재부팅 시 CNI 네트워크 데드락 및 연쇄 통신 장애 (CoreDNS, Metrics Server) 해결 및 IaC 자동화
 
 ### 🛑 증상 (Symptom)
 * **노드 상태 이상:** 가상 머신(VM) 재부팅 후 워커 노드들이 `NotReady` 상태에 빠지며, ArgoCD를 포함한 모든 파드가 `ContainerCreating` 단계에서 멈춤.
