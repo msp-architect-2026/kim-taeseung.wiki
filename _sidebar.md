@@ -34,6 +34,7 @@
 * [Issue 4. GitOps 선언적 배포와 Secret 보안 충돌](Troubleshooting#issue-4-gitops-선언적-배포-원칙과-secret-보안-관리의-충돌-해결)
 * [Issue 5. CNI 부팅 레이스 컨디션 및 ArgoCD 연결 장애](Troubleshooting#issue-5-cniflannel-부팅-레이스-컨디션에-의한-argocd-연결-장애)
 * [Issue 6. Containerd 403 장애 및 ImagePull 인증 에러](Troubleshooting#issue-6-containerd-보안-정책-충돌-및-imagepull-인증-에러-403-forbidden)
+* [Issue 7. 노드 재부팅 시 CNI 네트워크 데드락 및 연쇄 통신 장애 해결 및 IaC 자동화](Troubleshooting#issue-7-노드-재부팅-시-cni-네트워크-데드락-및-연쇄-통신-장애-coredns-metrics-server-해결-및-iac-자동화)
 
 ## 📈 Scenario & Testing
 * [🚀 부하 테스트 (Load Testing)](Scenario-and-Testing#부하-테스트-load-testing)
