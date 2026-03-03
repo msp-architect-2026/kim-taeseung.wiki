@@ -132,7 +132,7 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 * **모니터링 마비:** `kubectl top` 명령어 실행 시 `-1m CPU`라는 비정상 수치 출력. Metrics Server 파드가 API Server 연결 실패(`no route to host`)로 기동되지 않는 연쇄 장애 발생.
 
 ### 🕵️‍♂️ 원인 분석 (Root Cause)
-이 문제는 노드 재부팅 시 발생하는 **레이스 컨디션(Race Condition)**과 강제 네트워크 갱신에 따른 **사이드 이펙트(Side Effect)**가 복합적으로 작용했습니다.
+이 문제는 노드 재부팅 시 발생하는 레이스 컨디션(Race Condition)과 강제 네트워크 갱신에 따른 **사이드 이펙트(Side Effect)**가 복합적으로 작용했습니다.
 * **CNI 브릿지 충돌 및 데드락:** 재부팅 시 기존 IP 대역을 점유한 `cni0` 브릿지가 삭제되지 않아 `kubelet`이 Flannel 설정을 무한정 기다리는 교착 상태에 빠짐.
 * **서비스 디스커버리(CoreDNS) 마비:** 수동으로 네트워크를 재구축했으나, 기존 CoreDNS 파드들은 이전 네트워크 환경의 잔재로 인해 내부 DNS 해석 요청에 응답하지 못함.
 * **라우팅 테이블 미갱신 및 TLS 인증 문제:** `kube-proxy`가 갱신된 네트워크 도로망(`iptables`)을 인지하지 못해 Metrics Server의 통신이 차단됨. 또한 온프레미스 특성상 Metrics Server가 `kubelet`의 사설 인증서를 신뢰하지 못하는 문제 발생.
