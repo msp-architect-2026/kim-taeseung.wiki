@@ -121,3 +121,26 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 ### 💡 아키텍트의 시선 (Trade-off & Next Step)
 노드 확장 시 수동 설정이 필요한 현재 방식은 확장성이 떨어집니다. 궁극적으로는 **Let's Encrypt 사설 인증서 체계**를 도입하여 Insecure 설정을 원천 제거하거나, 노드 프로비저닝을 자동화하는 **Ansible 플레이북** 내에 해당 로직을 내재화(Infrastructure as Code)하여 자동화 수준을 높여야 합니다.
+
+---
+
+## 🚨 Issue 7. 노드 재부팅 시 CNI 네트워크 데드락 및 연쇄 통신 장애 (CoreDNS, Metrics Server) 해결 및 IaC 자동화
+
+### 🛑 증상 (Symptom)
+* **노드 상태 이상:** 가상 머신(VM) 재부팅 후 워커 노드들이 `NotReady` 상태에 빠지며, ArgoCD를 포함한 모든 파드가 `ContainerCreating` 단계에서 멈춤.
+* **DNS 해석 실패:** 네트워크 브릿지 초기화로 노드를 복구한 직후, Backend 파드가 내부 DB 주소(`mysql-service`)를 찾지 못해 `Temporary failure in name resolution` 에러와 함께 `CrashLoopBackOff` 발생.
+* **모니터링 마비:** `kubectl top` 명령어 실행 시 `-1m CPU`라는 비정상 수치 출력. Metrics Server 파드가 API Server 연결 실패(`no route to host`)로 기동되지 않는 연쇄 장애 발생.
+
+### 🕵️‍♂️ 원인 분석 (Root Cause)
+이 문제는 노드 재부팅 시 발생하는 **레이스 컨디션(Race Condition)**과 강제 네트워크 갱신에 따른 **사이드 이펙트(Side Effect)**가 복합적으로 작용했습니다.
+* **CNI 브릿지 충돌 및 데드락:** 재부팅 시 기존 IP 대역을 점유한 `cni0` 브릿지가 삭제되지 않아 `kubelet`이 Flannel 설정을 무한정 기다리는 교착 상태에 빠짐.
+* **서비스 디스커버리(CoreDNS) 마비:** 수동으로 네트워크를 재구축했으나, 기존 CoreDNS 파드들은 이전 네트워크 환경의 잔재로 인해 내부 DNS 해석 요청에 응답하지 못함.
+* **라우팅 테이블 미갱신 및 TLS 인증 문제:** `kube-proxy`가 갱신된 네트워크 도로망(`iptables`)을 인지하지 못해 Metrics Server의 통신이 차단됨. 또한 온프레미스 특성상 Metrics Server가 `kubelet`의 사설 인증서를 신뢰하지 못하는 문제 발생.
+
+### 🛠️ 해결책 (Resolution)
+* **Ansible Playbook을 통한 자가 치유(Self-healing) 로직 배포:** `k8s-node-recovery.yml` 플레이북을 작성하여, 부팅 시 `containerd` 가동 직전 꼬인 CNI 브릿지와 캐시를 자동 청소하는 `cni-cleanup.service`(Systemd)를 전체 노드에 영구 이식.
+* **네트워크 갱신 파이프라인 추가:** Ansible 플레이북의 마지막 단계에 `kubectl rollout restart` 명령어를 추가하여 CNI 초기화 시 CoreDNS와 `kube-proxy`도 자동으로 최신 네트워크 정보를 업데이트하도록 개선.
+* **Metrics Server TLS 검증 우회:** `metrics-server` Deployment 설정(`args`)에 `--kubelet-insecure-tls` 플래그를 추가하여 사설 인증서 검증 단계를 통과하도록 조치.
+
+### 💡 아키텍트의 시선 (Trade-off & Next Step)
+수동 복구 방식에서 벗어나 노드 스스로가 부팅 시점에 네트워크 충돌을 인지하고 초기화하는 **Provisioning-time Automation**을 달성했습니다. 다만, TLS 검증 우회는 보안상의 Trade-off가 존재하므로, 향후 고도화 단계에서는 **cert-manager**를 도입하여 Kubelet과 Metrics Server 간의 정식 상호 TLS(mTLS) 통신 체계를 구축할 계획입니다.
