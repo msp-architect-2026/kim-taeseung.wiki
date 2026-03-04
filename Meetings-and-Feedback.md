@@ -13,7 +13,7 @@
 
 ---
 
-## 멘토링 및 코드 리뷰 (Mentoring & Review)
+## 멘토링 및 리뷰 (Mentoring & Review)
 
 현업 전문가 및 멘토로부터 받은 주요 피드백 내역입니다.
 
