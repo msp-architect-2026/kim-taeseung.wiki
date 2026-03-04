@@ -43,5 +43,5 @@
 
 ## 📝 Meetings & Feedback
 * [📅 주간 회의록 (Weekly Sync)](Meetings-and-Feedback#주간-회의록-weekly-sync)
-* [💡 멘토링 및 코드 리뷰 (Mentoring & Review)](Meetings-and-Feedback#멘토링-및-코드-리뷰-mentoring--review)
+* [💡 멘토링 및 리뷰 (Mentoring & Review)](Meetings-and-Feedback#멘토링-및-리뷰-mentoring--review)
 * [✅ 피드백 반영 및 개선 (Action Items)](Meetings-and-Feedback#피드백-반영-및-개선-action-items)
