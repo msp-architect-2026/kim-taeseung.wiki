@@ -191,3 +191,19 @@ CPU 부하량에 따라 프론트엔드 인프라 무드등(Mood Lamp) UI가 idl
 #### 💡 개선 이력
 
 * DB 커넥션 경합 → [[⚡ Performance Improvement] DB 커넥션 풀 도입](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-1-db-커넥션-풀connection-pool-도입) 참고
+
+#### 🗺️ 향후 확장 로드맵
+
+* **HPA 스케일 아웃 과도기 구간 단축:** 온프레미스 단일 클러스터 환경에서는 HPA만으로도 트래픽 급증에 충분히 대응 가능함을 검증했습니다. 프로덕션 환경으로 확장 시 **KEDA(Kubernetes Event-driven Autoscaling)** 도입을 통해 CPU 메트릭 외에 HTTP 요청 큐 길이, 메시지 브로커(Kafka, RabbitMQ) 이벤트 수 등 다양한 지표를 트리거로 활용하여 부하 발생 즉시 스케일 아웃이 이루어지도록 고도화할 수 있습니다. KEDA는 `ScaledObject` 리소스를 K8s 매니페스트로 선언하는 방식이므로, 기존 ArgoCD GitOps 파이프라인에 `k8s/backend/scaledobject.yaml` 파일을 추가함으로써 적용할 수 있습니다.
+
+* **온프레미스 환경 기반 아키텍처 검증 완료:** 본 프로젝트는 온프레미스 환경에서 K8s 핵심 개념(HA, HPA, GitOps)을 직접 구축·검증하는 것을 목표로 했습니다. K8s 매니페스트(`Deployment`, `Service`, `Ingress`, `HPA` 등)는 클라우드 제공사에 종속되지 않는 표준 K8s 스펙으로 작성되어 있어, EKS·GKE·AKS 등 관리형 클라우드로 마이그레이션 시 아래와 같은 최소한의 변경만으로 동일한 구조를 그대로 활용할 수 있습니다:
+
+  | 변경 항목 | 온프레미스 (현재) | 클라우드 마이그레이션 시 |
+  | :--- | :--- | :--- |
+  | StorageClass | `local-path` | `gp3` (EKS) / `pd-ssd` (GKE) |
+  | Ingress Controller | Nginx (수동 설치) | ALB Ingress (EKS) / GCE Ingress (GKE) |
+  | Container Registry | GitLab Registry (사설) | ECR (EKS) / GCR (GKE) |
+  | Node 자원 확장 | VM 수동 추가 | Auto Scaling Group 자동 확장 |
+  | Secret 관리 | `kubectl create secret` | AWS Secrets Manager / GCP Secret Manager |
+
+  ArgoCD, HPA, Flannel CNI를 제외한 애플리케이션 매니페스트(`k8s/backend/`, `k8s/frontend/`, `k8s/mysql/`)는 수정 없이 그대로 사용할 수 있으며, GitOps 파이프라인(GitLab CI → ArgoCD) 구조도 동일하게 유지됩니다.
