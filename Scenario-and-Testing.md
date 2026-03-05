@@ -200,3 +200,7 @@ CPU 부하량에 따라 프론트엔드 인프라 무드등(Mood Lamp) UI가 idl
 * **DB 커넥션 경합:** p90 응답시간이 300명 구간에서 452ms, 500명 구간에서 802ms로 증가한 것은 DB 커넥션 경합이 원인입니다. 향후 **커넥션 풀(Connection Pool)** 도입으로 개선할 수 있습니다.
 * **HPA 스케일 아웃 지연:** 파드가 늘어나기까지 수십 초의 과도기 구간이 존재합니다. 향후 **KEDA(Kubernetes Event-driven Autoscaling)** 도입으로 더 빠른 스케일 아웃 반응 속도를 확보할 수 있습니다.
 * **온프레미스 환경의 물리적 한계:** 노드당 2코어(2000m) 환경에서 관리형 클라우드(EKS, GKE) 대비 확장성에 제약이 있습니다. 향후 클라우드 마이그레이션 시 Auto Scaling Group 연동으로 근본적인 해결이 가능합니다.
+
+#### 💡 개선 이력
+
+* DB 커넥션 경합 → [[⚡ Performance Improvement] DB 커넥션 풀 도입](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-1-db-커넥션-풀connection-pool-도입) 참고
