@@ -42,7 +42,7 @@
 * [📊 자원 사용량 분석 (Resource Analysis)](Scenario-and-Testing#자원-사용량-분석-resource-analysis)
 
 ## ⚡ Performance Improvement
-# [🔧 DB 커넥션 풀(Connection Pool) 도입](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-1-db-커넥션-풀connection-pool-도입)
+* [🔧 DB 커넥션 풀(Connection Pool) 도입](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-1-db-커넥션-풀connection-pool-도입)
 
 ## 📝 Meetings & Feedback
 * [📅 주간 회의록 (Weekly Sync)](Meetings-and-Feedback#주간-회의록-weekly-sync)
