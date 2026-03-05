@@ -3,7 +3,7 @@
 부하 테스트를 통해 발견된 성능 병목을 분석하고, 실제 개선을 적용한 과정과 결과를 기록합니다.
 
 > 각 개선 항목은 **문제 → 원인 → 해결 → 결과** 구조로 작성되었습니다.
-> 부하 테스트 전체 과정은 [[📈 Scenario & Testing]](링크) 페이지를 참고하세요.
+> 부하 테스트 전체 과정은 [[📈 Scenario & Testing]](https://github.com/msp-architect-2026/kim-taeseung/wiki/Scenario-and-Testing#부하-테스트-load-testing) 페이지를 참고하세요.
 
 ---
 
