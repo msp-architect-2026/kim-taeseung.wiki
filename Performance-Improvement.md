@@ -113,8 +113,65 @@ def get_db():
 
 ---
 
+## 🔧 개선 #2. StatefulSet 재배치 지연 자동화
+
+### 🔴 문제
+
+HA 검증 #4(워커 노드 셧다운) 테스트에서 `argocd-application-controller-0`가 노드 장애 시 약 **20분간 Terminating 상태에서 멈추는** 현상이 발생했습니다. 이 파드가 복구되기 전까지 ArgoCD가 정상 동작하지 않아 서비스 응답이 000을 유지했습니다.
+
+---
+
+### 🔍 원인
+
+`argocd-application-controller-0`는 Deployment가 아닌 **StatefulSet**으로 관리됩니다. StatefulSet은 파드 순서와 이름이 고정되어 있어 K8s가 노드 장애를 완전히 확인하기 전까지 재배치를 보류하는 특성이 있습니다. Deployment 파드들이 약 20초 만에 자동 재배치된 것과 달리, StatefulSet 파드는 수동으로 강제 삭제해야만 재배치가 시작됩니다.
+```
+# 문제 발생 당시 상태
+argocd-application-controller-0   1/1   Terminating   3   20m   k8s-worker1  ← 20분째 멈춤
+```
+
+---
+
+### 🛠️ 해결
+
+VM 재부팅 후 복구를 자동화하는 기존 Ansible Playbook(`k8s-node-recovery.yml`)에 `argocd-application-controller-0` 강제 삭제 태스크(10번)를 추가했습니다.
+```yaml
+    - name: 10. Force delete argocd-application-controller (fix StatefulSet stuck Terminating after node failure)
+      command: kubectl delete pod argocd-application-controller-0 -n argocd --force --grace-period=0
+      delegate_to: 192.168.64.10
+      run_once: true
+      become: no
+      ignore_errors: yes
+      environment:
+        KUBECONFIG: /home/ubuntu/.kube/config
+```
+
+---
+
+### 📊 결과
+
+Playbook 실행 후 `argocd-application-controller-0`가 강제 삭제되고 약 **56초** 만에 새 파드가 `Running` 상태로 재생성되었음을 확인했습니다.
+
+| 항목 | 개선 전 | 개선 후 |
+| :--- | :---: | :---: |
+| 복구 방법 | 수동 강제 삭제 필요 | Playbook 실행으로 자동 처리 |
+| 복구 소요 시간 | 약 20분 (수동 개입 시점까지) | 약 56초 |
+| 운영 부담 | 매번 수동 개입 필요 | 제거 |
+
+#### ✅ 핵심 개선 포인트
+
+* **운영 자동화:** VM 재부팅 또는 노드 장애 발생 시 `ansible-playbook -i hosts.ini k8s-node-recovery.yml` 한 번 실행만으로 Terminating 지연 문제가 자동으로 해결됩니다.
+* **기존 구조 재활용:** 신규 도구 도입 없이 기존 Ansible Playbook에 태스크 한 줄을 추가하는 것만으로 개선을 완료했습니다.
+
+#### 💡 교훈
+
+> StatefulSet은 Deployment와 달리 노드 장애 시 자동 재배치가 지원되지 않습니다.
+> K8s 운영 환경에서 StatefulSet을 사용하는 파드는 장애 복구 시나리오를 별도로 수립해두어야 합니다.
+
+---
+
 ## 📋 개선 이력 요약
 
-| # | 문제 | 원인 | 해결 | p90 개선 |
+| # | 문제 | 원인 | 해결 | 개선 효과 |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | DB 응답 지연 (p90 802ms) | 매 요청마다 커넥션 생성 | DBUtils 커넥션 풀 도입 | 802ms → 403ms (-50%) |
+| 1 | DB 응답 지연 (p90 802ms) | 매 요청마다 커넥션 생성 | DBUtils 커넥션 풀 도입 | p90 802ms → 403ms (-50%) |
+| 2 | StatefulSet 재배치 지연 (약 20분) | StatefulSet 자동 재배치 미지원 | Ansible Playbook 태스크 추가 | 수동 개입 → 자동화 (56초) |
