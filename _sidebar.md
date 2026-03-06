@@ -43,6 +43,7 @@
 
 ## ⚡ Performance Improvement
 * [🔧 DB 커넥션 풀(Connection Pool) 도입](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-1-db-커넥션-풀connection-pool-도입)
+* [🔧 StatefulSet 재배치 지연 자동화](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-2-statefulset-재배치-지연-자동화)
 
 ## 📝 Meetings & Feedback
 * [📅 주간 회의록 (Weekly Sync)](Meetings-and-Feedback#주간-회의록-weekly-sync)
