@@ -169,9 +169,101 @@ Playbook 실행 후 `argocd-application-controller-0`가 강제 삭제되고 약
 
 ---
 
+## 🔧 개선 #3. MetalLB 도입 — /etc/hosts 고정 설정 한계 해소
+
+### 🔴 문제
+
+HA 검증 #4(워커 노드 셧다운) 테스트에서 `kube-fortune.local`이 특정 노드 IP(`192.168.64.12`)로 고정되어 있어, 해당 노드 장애 시 클라이언트 측 `/etc/hosts`를 수동으로 변경해야만 서비스에 접근할 수 있는 구조적 한계가 확인되었습니다.
+```
+# 문제 발생 당시 /etc/hosts
+192.168.64.12 kube-fortune.local  ← worker2 IP 고정
+
+# ingress-nginx-controller (NodePort)
+NAME                       TYPE       EXTERNAL-IP   PORT(S)
+ingress-nginx-controller   NodePort   <none>        80:30768/TCP
+```
+
+---
+
+### 🔍 원인
+
+NodePort 방식은 특정 노드 IP:포트로 직접 접근하는 구조입니다. 해당 노드가 다운되면 파드 재배치가 정상적으로 이루어져도 클라이언트는 다운된 노드 IP로 계속 요청을 보내게 됩니다. 온프레미스 환경에서는 클라우드의 LoadBalancer처럼 노드 장애를 감지하여 자동으로 정상 노드로 라우팅해주는 진입점이 없었습니다.
+
+---
+
+### 🛠️ 해결
+
+**MetalLB**를 도입하여 온프레미스 환경에서 LoadBalancer 타입 Service를 사용할 수 있도록 하고, `ingress-nginx-controller`에 가상 IP(VIP)를 할당했습니다.
+
+**① MetalLB 설치**
+```bash
+kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.14.9/config/manifests/metallb-native.yaml
+```
+
+**② IP 풀 설정** (노드 IP 192.168.64.10~12와 겹치지 않는 대역)
+```yaml
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: kube-fortune-pool
+  namespace: metallb-system
+spec:
+  addresses:
+  - 192.168.64.100-192.168.64.110
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: kube-fortune-l2
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+  - kube-fortune-pool
+```
+
+**③ ingress-nginx-controller NodePort → LoadBalancer 변경**
+```bash
+kubectl patch svc ingress-nginx-controller -n ingress-nginx \
+  -p '{"spec": {"type": "LoadBalancer"}}'
+```
+
+**④ /etc/hosts 변경**
+```bash
+# 변경 전
+192.168.64.12 kube-fortune.local
+
+# 변경 후
+192.168.64.100 kube-fortune.local
+```
+
+---
+
+### 📊 결과
+
+| 항목 | 개선 전 | 개선 후 |
+| :--- | :---: | :---: |
+| ingress-nginx 타입 | NodePort | LoadBalancer |
+| EXTERNAL-IP | 없음 | 192.168.64.100 (VIP) |
+| /etc/hosts | 192.168.64.12 (worker2 고정) | 192.168.64.100 (VIP) |
+| 서비스 접근 포트 | :30768 | :80 |
+| 노드 장애 시 대응 | /etc/hosts 수동 변경 필요 | VIP 유지로 자동 라우팅 |
+
+#### ✅ 핵심 개선 포인트
+
+* **노드 장애 대응 자동화:** 특정 워커 노드가 다운되어도 VIP(192.168.64.100)는 유지되어 정상 노드로 자동 라우팅됩니다. `/etc/hosts`를 수동으로 변경해야 했던 운영 부담이 제거되었습니다.
+* **서비스 접근 방식 정리:** NodePort의 `:30768` 포트 없이 `:80` 표준 포트로 접근 가능해져 URL이 단순해졌습니다.
+
+#### 💡 교훈
+
+> 온프레미스 K8s 환경에서는 클라우드의 LoadBalancer를 대체할 솔루션이 별도로 필요합니다.
+> MetalLB는 기존 매니페스트 변경 없이 Service 타입만 LoadBalancer로 바꾸는 것만으로 적용할 수 있어, 클라우드 환경으로의 마이그레이션 경로와 구조적으로 동일합니다.
+
+---
+
 ## 📋 개선 이력 요약
 
 | # | 문제 | 원인 | 해결 | 개선 효과 |
 | :---: | :--- | :--- | :--- | :---: |
 | 1 | DB 응답 지연 (p90 802ms) | 매 요청마다 커넥션 생성 | DBUtils 커넥션 풀 도입 | p90 802ms → 403ms (-50%) |
 | 2 | StatefulSet 재배치 지연 (약 20분) | StatefulSet 자동 재배치 미지원 | Ansible Playbook 태스크 추가 | 수동 개입 → 자동화 (56초) |
+| 3 | 노드 장애 시 수동 DNS 변경 필요 | NodePort 고정 IP 구조 | MetalLB 도입 및 VIP 할당 | 수동 개입 → VIP 자동 라우팅 |
