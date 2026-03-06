@@ -347,12 +347,30 @@ Kube-Fortune 시스템이 다양한 장애 상황에서도 자동으로 복구�
 * **StatefulSet 자동 재배치 미지원:** `argocd-application-controller-0`가 노드 장애 시 자동 재배치되지 않고 수동 개입이 필요했습니다. Ansible Playbook에 강제 삭제 태스크를 추가하여 재부팅 후 자동화할 예정입니다.
 * **/etc/hosts 고정 설정의 한계:** 현재 `kube-fortune.local`이 특정 노드 IP로 고정되어 있어 노드 장애 시 클라이언트 측 DNS를 수동으로 변경해야 합니다. **MetalLB** 도입을 통해 가상 IP(VIP)를 Service에 할당하면, 노드 장애 시에도 VIP는 유지되어 자동으로 정상 노드로 라우팅되도록 개선할 수 있습니다.
 
-## 💡 개선 이력
+#### 💡 개선 이력
 
 * StatefulSet 자동 재배치 미지원 → [[⚡ Performance Improvement] StatefulSet 재배치 지연 자동화](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-2-statefulset-재배치-지연-자동화) 참고
 
-* /etc/hosts 고정 설정의 한계 → [[⚡ Performance Improvement] ]() 참고
+* /etc/hosts 고정 설정의 한계 → [[⚡ Performance Improvement] MetalLB 도입](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-3-metallb-도입--etchosts-고정-설정-한계-해소) 참고
 
-## 🗺️ 향후 확장 로드맵
+#### 🗺️ 향후 확장 로드맵
 
-(작성 예정)
+* **MySQL 단일 파드 운영의 한계 해소:** 현재 MySQL은 단일 파드로 운영 중이어서 파드 재생성 중 약 20초간 DB 접근이 불가하며, DB 레이어가 단일 장애점(SPOF)으로 남아 있습니다.
+
+  프로덕션 환경으로 확장 시 두 가지 방향으로 개선할 수 있습니다.
+
+  **① 온프레미스 환경 유지 시 — MySQL Primary-Replica 구조 전환**
+  MySQL StatefulSet을 Primary-Replica 구조로 전환하여 Primary 장애 시 Replica가 자동으로 승격되도록 구성할 수 있습니다. `k8s/mysql/` 매니페스트에 Replica용 StatefulSet과 Service를 추가하고, 애플리케이션에서 읽기 쿼리를 Replica로 분산하는 방식으로 적용할 수 있습니다.
+
+  **② 클라우드 마이그레이션 시 — AWS RDS Multi-AZ 적용**
+  AWS RDS Multi-AZ를 적용하면 자동 장애 조치(Failover)와 데이터 내구성을 관리형으로 제공받을 수 있어, DB 레이어의 운영 부담을 완전히 제거할 수 있습니다. `k8s/mysql/` 매니페스트를 제거하고 RDS 엔드포인트를 Secret으로 주입하는 방식으로 전환하면 기존 애플리케이션 코드 변경 없이 적용됩니다.
+
+  | 구성 | 온프레미스 확장 | 클라우드 마이그레이션 시 |
+  | :--- | :--- | :--- |
+  | DB 구조 | MySQL Primary-Replica (StatefulSet) | AWS RDS Multi-AZ |
+  | 장애 복구 | Replica 수동/자동 승격 | 자동 Failover (관리형) |
+  | 데이터 내구성 | PVC 기반 (노드 의존) | Multi-AZ 자동 복제 |
+  | 운영 부담 | 직접 관리 필요 | 완전 관리형 |
+  | 적용 방식 | `k8s/mysql/` StatefulSet 추가 | RDS 엔드포인트 Secret 주입 |
+
+
