@@ -38,7 +38,7 @@
 
 ## 📈 Scenario & Testing
 * [🚀 부하 테스트 (Load Testing)](Scenario-and-Testing#부하-테스트-load-testing)
-* [🛡️ 고가용성 테스트 (HA & Failover)](Scenario-and-Testing#고가용성-테스트-ha--failover)
+* [🛡️ 고가용성 테스트 (HA & Failover)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Scenario-and-Testing#%EF%B8%8F고가용성-테스트-ha--failover-testing)
 * [📊 자원 사용량 분석 (Resource Analysis)](Scenario-and-Testing#자원-사용량-분석-resource-analysis)
 
 ## ⚡ Performance Improvement
