@@ -347,10 +347,12 @@ Kube-Fortune 시스템이 다양한 장애 상황에서도 자동으로 복구�
 * **StatefulSet 자동 재배치 미지원:** `argocd-application-controller-0`가 노드 장애 시 자동 재배치되지 않고 수동 개입이 필요했습니다. Ansible Playbook에 강제 삭제 태스크를 추가하여 재부팅 후 자동화할 예정입니다.
 * **/etc/hosts 고정 설정의 한계:** 현재 `kube-fortune.local`이 특정 노드 IP로 고정되어 있어 노드 장애 시 클라이언트 측 DNS를 수동으로 변경해야 합니다. **MetalLB** 도입을 통해 가상 IP(VIP)를 Service에 할당하면, 노드 장애 시에도 VIP는 유지되어 자동으로 정상 노드로 라우팅되도록 개선할 수 있습니다.
 
-#### 💡 개선 이력
+## 💡 개선 이력
 
-(개선 완료 후 작성 예정)
+* StatefulSet 자동 재배치 미지원 → [[⚡ Performance Improvement] StatefulSet 재배치 지연 자동화](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement#-개선-2-statefulset-재배치-지연-자동화) 참고
 
-#### 🗺️ 향후 확장 로드맵
+* /etc/hosts 고정 설정의 한계 → [[⚡ Performance Improvement] ]() 참고
+
+## 🗺️ 향후 확장 로드맵
 
 (작성 예정)
