@@ -19,9 +19,10 @@
 1. **토큰 한도 상향:** `app.py`의 `GenerationConfig` 설정에서 `max_output_tokens`를 8192로 대폭 상향하여, AI가 장문의 글을 끝까지 생성할 수 있는 넉넉한 버퍼를 제공했습니다.
 2. **프롬프트 구조의 엄격한 분리:** 프롬프트를 `[의뢰인 정보]`, `[지시사항]`, `[출력 형식]` 세 가지 구역으로 완벽하게 격리했습니다. AI가 지시문은 속으로만 이해하고, 겉으로는 정해진 마크다운 템플릿 뼈대에 맞춰 텍스트만 채워 넣도록 '시스템 프롬프트'를 고도화하여 누수 현상을 원천 차단했습니다.
 
-### 💡 아키텍트의 시선 (Trade-off & Next Step)
-현재는 클라이언트의 대기 시간을 줄이기 위해 한 번의 API 호출로 PART 1, 2, 3의 텍스트를 모두 생성하여 가져오는 방식을 채택했습니다. 
-하지만 향후 서비스 트래픽이 급증하여 Google API의 분당 토큰 제한(TPM, Tokens Per Minute)에 도달하게 된다면, **'올해 총운 보기' 버튼을 누르는 순간에만 PART 3 데이터를 별도로 요청하는 '지연 로딩(Lazy Loading) API 아키텍처'로 전환**하여 서버와 API의 부하를 분산시킬 계획입니다.
+### 💡 아키텍트의 시선 (Lessons Learned & Roadmap)
+이 이슈를 통해 **AI API 연동 시 토큰 설계와 프롬프트 구조화가 인프라 설계만큼 중요하다**는 것을 배웠습니다. 특히 한글 텍스트는 영어 대비 토큰 소모량이 크게 높아, 단순히 기본값을 믿고 사용하면 반드시 문제가 생깁니다.
+
+현재는 한 번의 API 호출로 PART 1~3을 모두 생성하는 방식으로 클라이언트 대기 시간을 최소화하고 있습니다. 트래픽이 증가하여 Google API의 분당 토큰 제한(TPM)에 도달하는 상황이 온다면, '올해 총운 보기' 버튼을 누르는 시점에 PART 3만 별도로 요청하는 **지연 로딩(Lazy Loading) API 구조**로 전환하면 API 부하를 효과적으로 분산할 수 있습니다.
 
 ---
 
@@ -41,8 +42,10 @@ GitLab CI/CD 파이프라인의 `build-and-push` 단계에서 두 가지 치명�
 * **자체 레지스트리 활성화 및 호스트 예외 처리:** `gitlab.rb`를 수정하여 내장 Registry를 활성화하고, GitLab Runner 서버의 `daemon.json`과 파이프라인 `services` 설정에 `--insecure-registry` 옵션을 추가하여 HTTP 경로를 확보했습니다.
 * **BuildKit 동적 설정 주입 (buildkitd.toml):** 파이프라인 실행 시 `before_script` 단계에서 BuildKit 전용 설정 파일(`buildkitd.toml`)을 동적으로 생성하여 HTTP 통신을 강제 허용(`http = true`, `insecure = true`)했습니다. 이후 `docker buildx create --config` 명령어로 빌더를 재생성하여 설정을 완벽히 적용했습니다.
 
-### 💡 아키텍트의 시선 (Trade-off & Next Step)
-현재는 운영 복잡도를 낮추기 위해 HTTP 기반의 Insecure Registry 우회 방식을 채택했습니다. 하지만 향후 하이브리드 인프라로 확장될 경우 구간 암호화는 필수적입니다. 차기 페이즈에서는 `cert-manager`와 `Let's Encrypt`를 도입하여 전 구간에 내부 TLS 인증서를 자동 프로비저닝하는 아키텍처로 개선할 계획입니다.
+### 💡 아키텍트의 시선 (Lessons Learned & Roadmap)
+이 이슈를 통해 **BuildKit은 호스트 Docker 데몬과 완전히 독립된 프로세스로 동작**한다는 점을 체득했습니다. 온프레미스 폐쇄망에서 DinD 빌드 환경을 구성할 때는 호스트 설정과 BuildKit 설정을 별도로 관리해야 한다는 것이 핵심 교훈입니다.
+
+현재의 HTTP Insecure Registry 방식은 온프레미스 내부망이라는 전제 하에 운영 복잡도를 낮추기 위한 실용적인 선택입니다. 클라우드 환경으로 전환하면 이 문제는 자연스럽게 해소됩니다. AWS ECR이나 GCR 같은 관리형 레지스트리는 기본적으로 HTTPS와 IAM 인증을 제공하므로, Insecure 설정 없이 표준 인증 방식만으로 안전한 이미지 빌드·배포 파이프라인을 구성할 수 있습니다.
 
 ---
 
@@ -61,8 +64,10 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 * **통신 프로토콜 정규화:** `git remote set-url`의 프로토콜을 온프레미스 환경에 맞게 `http://`로 수정하여 통신 장애를 해결했습니다.
 * **매니페스트 초기 상태(State) 동기화:** `deployment.yaml`의 초기 `image` 필드 값을 CI 스크립트가 인식할 수 있는 실제 레지스트리 경로 포맷과 100% 동일하게 사전 세팅하여 패턴 매칭을 정상화했습니다. 또한, YAML 내 쉘 명령어 작성 시 표준 블록 지시자(`|`)를 사용하여 스크립트 안정성을 높였습니다.
 
-### 💡 아키텍트의 시선 (Trade-off & Next Step)
-이번 장애를 통해 `sed`를 활용한 텍스트 치환 방식의 취약성을 확인했습니다. 관리 포인트 증가 문제를 해결하기 위해, 향후에는 **Kustomize** 또는 **Helm**과 같은 K8s 네이티브 템플릿 엔진을 도입할 예정입니다. `kustomize edit set image` 명령어를 사용하여 보다 구조적이고 선언적인 GitOps 환경으로 이행할 것입니다.
+### 💡 아키텍트의 시선 (Lessons Learned & Roadmap)
+이 이슈를 통해 **파이프라인이 "성공"으로 표시되더라도 실제 목적을 달성했는지는 반드시 결과물로 검증해야 한다**는 교훈을 얻었습니다. `sed` 기반 텍스트 치환은 패턴이 조금이라도 어긋나면 조용히 실패(Silent Failure)하기 때문에 특히 위험합니다.
+
+근본적인 해결책은 `sed` 대신 **Kustomize**나 **Helm**과 같은 K8s 네이티브 템플릿 엔진을 도입하는 것입니다. `kustomize edit set image` 명령어는 이미지 필드를 구조적으로 인식하여 치환하므로, 패턴 불일치로 인한 Silent Failure가 원천적으로 불가능합니다. 본 프로젝트에서는 이미 Helm 구조로 매니페스트를 관리하고 있어, 향후 CI 스크립트에서 `sed`를 `helm upgrade` 방식으로 전환하면 더욱 견고한 GitOps 파이프라인을 완성할 수 있습니다.
 
 ---
 
@@ -80,8 +85,10 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 * **명시적 예외 처리 (Exclude):** `argocd-app.yaml`의 `spec.source.directory` 하위에 `exclude: | secret.yaml` 옵션을 추가하여 Secret 리소스를 배포 대상에서 완전히 격리.
 * **동기화 옵션 튜닝:** `syncOptions`에 `CreateNamespace=true` 및 `ApplyOutOfSyncOnly=true`를 선언하여 배포 유연성 확보.
 
-### 💡 아키텍트의 시선 (Trade-off & Next Step)
-현재는 `exclude`를 통해 보안을 지켰으나, Secret이 형상 관리에서 누락되는 "절반의 GitOps" 상태입니다. 향후 **SealedSecrets(Bitnami)** 또는 **External Secrets Operator**를 도입하여, 암호화된 매니페스트를 Git에 안전하게 커밋하고 K8s 내부에서 복호화하는 '완전한 GitOps 보안 체계'로 고도화할 계획입니다.
+### 💡 아키텍트의 시선 (Lessons Learned & Roadmap)
+이 이슈는 **GitOps의 "모든 것을 Git으로 관리한다"는 원칙과 보안의 "민감 정보는 Git에 올리지 않는다"는 원칙이 정면으로 충돌하는 지점**을 직접 경험한 사례입니다. 현재의 `exclude` 방식은 Secret이 형상 관리에서 누락되는 "절반의 GitOps" 상태로, 실용적이지만 완전하지는 않습니다.
+
+클라우드 환경으로 전환 시에는 **AWS Secrets Manager + External Secrets Operator** 조합을 직접 실현해보려고 합니다. Secret 값은 AWS Secrets Manager에서 관리하고, K8s 내부의 External Secrets Operator가 주기적으로 동기화하여 Secret 오브젝트를 자동 생성합니다. Git에는 "어떤 Secret을 어디서 가져올지"만 선언하면 되므로, 민감 정보 노출 없이 완전한 GitOps를 달성할 수 있을 것이라 생각합니다.
 
 ---
 
@@ -96,11 +103,13 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 * **레이스 컨디션(Race Condition):** 네트워크 준비 미비로 인해 파드 초기화가 실패하고 무한 재시작 루프에 빠짐.
 
 ### 🛠️ 해결책 (Resolution)
-* **상태 확인 및 강제 재시작:** Flannel 로그에서 `Wrote subnet file...` 메시지를 확인(네트워크 복구 완료)한 뒤, 실패 루프에 갇린 `argocd-repo-server` 및 `applicationset-controller` 파드를 `kubectl delete pod`로 삭제.
+* **상태 확인 및 강제 재시작:** Flannel 로그에서 `Wrote subnet file...` 메시지를 확인(네트워크 복구 완료)한 뒤, 실패 루프에 갇힌 `argocd-repo-server` 및 `applicationset-controller` 파드를 `kubectl delete pod`로 삭제.
 * **정상화 유도:** 레플리카셋(ReplicaSet)이 정상 네트워크 위에서 파드를 다시 생성하도록 유도하여 해결.
 
-### 💡 아키텍트의 시선 (Trade-off & Next Step)
-파드 강제 재시작은 임시방편이며 클러스터 복원력(Resilience)을 저하시킵니다. 향후 **initContainers**를 활용하여 파드 기동 전 쉘 스크립트로 네트워크 설정 파일의 존재 여부를 폴링(Polling) 대기하도록 매니페스트를 방어적으로 설계할 필요가 있습니다.
+### 💡 아키텍트의 시선 (Lessons Learned & Roadmap)
+이 이슈를 통해 **온프레미스 K8s에서 VM 재부팅은 단순한 OS 재시작이 아니라, 클러스터 전체 부팅 순서(Boot Order)를 설계해야 하는 문제**임을 배웠습니다. 특히 CNI, kubelet, 파드로 이어지는 초기화 순서가 보장되지 않을 때 발생하는 레이스 컨디션의 위험성을 확인했습니다.
+
+이 문제는 이후 Issue 7에서 Ansible Playbook과 Systemd 서비스(`cni-cleanup.service`)를 도입하여 근본적으로 자동화했습니다. 관리형 클라우드(EKS/GKE) 환경에서는 추상화되어 보이지 않던 '노드 부팅 및 네트워크 초기화'라는 운영의 본질을 직접 체감하고 최적화해 본 유의미한 과정이었습니다.
 
 ---
 
@@ -119,8 +128,11 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 * **K8s imagePullSecret 도입:** GitLab PAT를 활용해 `docker-registry` 타입의 Secret(`gitlab-registry-secret`)을 생성하고, `deployment.yaml`의 `imagePullSecrets`에 명시하여 인증 정보 주입.
 * **Git 동기화 복구:** CI 봇의 백그라운드 커밋과 로컬 브랜치 충돌 발생 시, `git fetch` 및 `git reset --hard origin/main`으로 형상을 맞춘 뒤 재배포.
 
-### 💡 아키텍트의 시선 (Trade-off & Next Step)
-노드 확장 시 수동 설정이 필요한 현재 방식은 확장성이 떨어집니다. 궁극적으로는 **Let's Encrypt 사설 인증서 체계**를 도입하여 Insecure 설정을 원천 제거하거나, 노드 프로비저닝을 자동화하는 **Ansible 플레이북** 내에 해당 로직을 내재화(Infrastructure as Code)하여 자동화 수준을 높여야 합니다.
+### 💡 아키텍트의 시선 (Lessons Learned & Roadmap)
+이 이슈를 통해 **Containerd 버전 업그레이드가 기존 설정 파일의 호환성을 조용히 깨트릴 수 있다**는 것을 배웠습니다. 특히 `hosts.toml` 방식과 `config.toml` 방식이 버전별로 혼재하기 때문에, 노드 OS 이미지를 고정하지 않으면 언제든 재현될 수 있는 잠재적 리스크임을 배웠습니다.
+
+현재 적용한 `insecure_skip_verify` 설정은 폐쇄망 환경을 고려한 실용적인 조치이지만, 노드 확장 시 각 노드에 수동으로 동일 설정을 적용해야 한다는 확장성의 한계가 있습니다. 클라우드 환경으로 전환 시에는 ECR/GCR 같은 관리형 레지스트리와 IAM 인증 체계를
+결합하면 `insecure_skip_verify` 설정 자체가 필요 없어지며, `imagePullSecret` 수동 관리 부담도 근본적으로 제거될 것입니다.
 
 ---
 
@@ -161,5 +173,7 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 * **Metrics Server TLS 검증 우회:** `metrics-server` Deployment 설정(`args`)에 `--kubelet-insecure-tls` 플래그를 추가하여 사설 인증서 검증 단계를 통과하도록 조치.
 
-### 💡 아키텍트의 시선 (Trade-off & Next Step)
-수동 복구 방식에서 벗어나 노드 스스로가 부팅 시점에 네트워크 충돌을 인지하고 초기화하는 **Provisioning-time Automation**을 달성했습니다. 다만, TLS 검증 우회는 보안상의 Trade-off가 존재하므로, 향후 고도화 단계에서는 **cert-manager**를 도입하여 Kubelet과 Metrics Server 간의 정식 상호 TLS(mTLS) 통신 체계를 구축할 계획입니다.
+### 💡 아키텍트의 시선 (Lessons Learned & Roadmap)
+이번 장애는 단일 이슈가 아닌 CNI, CoreDNS, Metrics Server가 순차적으로 마비되는 연쇄 장애(Cascading Failure)의 전형이었습니다. 단순히 개별 컴포넌트를 복구하는 데 그치지 않고, 장애 패턴을 정밀 분석하여 Ansible Playbook과 Systemd 기반의 자동화 로직으로 승화시킨 것이 이번 대응의 핵심 성과입니다. 수동 복구 과정에서 체득한 '컴포넌트 간 복구 순서'라는 실무 노하우를 코드 형태의 인프라(IaC)로 완벽히 내재화한 사례이기 때문입니다.
+
+특히 사설 인증서 이슈로 인한 TLS 검증 우회 설정을 처리하며, 클라우드 환경에서는 당연하게 여겨졌던 보안 인증 체계가 실제로는 얼마나 정교하게 설계되어 있는지 실감할 수 있었습니다. 모든 인프라가 관리형(EKS/GKE)으로 제공되는 클라우드와 달리, 바닥부터 직접 구축하며 마주한 장애물들은 관리형 서비스 이면에 감춰진 운영 부담의 실체를 깊이 있게 이해하는 계기가 되었습니다.
