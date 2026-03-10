@@ -82,7 +82,8 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 * **ArgoCD 동작 특성:** 수동 주입한 Secret을 'Out of Sync'로 간주하여 Git의 빈 상태로 복제(Overwrite)하려 함.
 
 ### 🛠️ 해결책 (Resolution)
-* **명시적 예외 처리 (Exclude):** `argocd-app.yaml`의 `spec.source.directory` 하위에 `exclude: | secret.yaml` 옵션을 추가하여 Secret 리소스를 배포 대상에서 완전히 격리.
+* **명시적 예외 처리 (Exclude):** `argocd-app.yaml`의 `spec.source.directory` 하위에 `exclude: '**/secret.yaml'` 옵션을 추가하여 모든 하위 폴더의 Secret 리소스를 배포 대상에서 완전히 격리.
+* **1차 방어 (.gitignore):** `k8s/**/secret.yaml`을 `.gitignore`에 등록하여 민감 정보가 Git에 커밋되는 것을 원천 차단.
 * **동기화 옵션 튜닝:** `syncOptions`에 `CreateNamespace=true` 및 `ApplyOutOfSyncOnly=true`를 선언하여 배포 유연성 확보.
 
 ### 💡 아키텍트의 시선 (Lessons Learned & Roadmap)
