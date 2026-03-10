@@ -1,7 +1,10 @@
 ## 📚 Kube-Fortune Wiki
 
 ### [🏠 Home](Home)
-프로젝트 개요 · 핵심 목표 · 기술 스택 · 화면 구성
+위키 안내(Index) · 프로젝트 개요 · 핵심 성과 요약
+
+### [🎯 Project Story & Features](Project-Story-and-Features)
+기획 의도 · 핵심 인프라 목표 · 주요 서비스 · 화면 구성
 
 ### [🛠️ Tech Stack & Decisions](Tech-Stack-and-Decisions)
 기술 선정 배경 · 대안 비교 · 도입 효과
