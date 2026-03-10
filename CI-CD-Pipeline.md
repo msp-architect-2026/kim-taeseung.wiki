@@ -10,7 +10,6 @@
 
 <img width="711" height="381" alt="cicd drawio" src="https://github.com/user-attachments/assets/f9e39333-8c23-40d0-8a46-50232fefaf23" />
 
-
 본 프로젝트는 소스 코드와 K8s 매니페스트를 별도로 분리하지 않고 하나의 저장소에서 관리하는 **Mono Repo** 아키텍처를 채택하여 관리 포인트를 일원화했습니다.
 
 > **[도면 설명]**
@@ -53,5 +52,7 @@
 * **자가 치유 (Self-Healing & Prune):** 누군가 실수로, 혹은 악의적으로 클러스터 내부에서 `kubectl delete pod` 등의 명령으로 인프라를 훼손하더라도 문제없습니다. ArgoCD의 `Self-Heal` 옵션이 이를 즉각 감지하고 Git에 정의된 정상 상태로 기본 Sync 주기(3분) 이내에 강제 복구시킵니다.
 
 ### 🛡️ 실무 적용 및 보안 최적화 (Practical Optimization)
-* **Secret 보안 격리:** GitOps의 선언적 배포 원칙과 "민감 정보는 Git에 올리지 않는다"는 보안 원칙의 충돌을 해결하기 위해, `argocd-app.yaml`에 `exclude: secret.yaml` 옵션을 명시하여 Gemini API Key가 담긴 Secret 리소스를 자동 동기화 배포 대상에서 완전히 격리했습니다.
+* **Secret 보안 격리 (심층 방어 전략):** GitOps의 선언적 배포 원칙과 "민감 정보는 Git에 올리지 않는다"는 보안 원칙의 충돌을 해결하기 위해 두 가지 방어 레이어를 적용했습니다. 
+  * **1차 방어:** `.gitignore`에 `k8s/**/secret.yaml`을 등록하여 민감 정보가 Git에 커밋되는 것을 원천 차단했습니다.
+  * **2차 방어:** `argocd-app.yaml`에 `exclude: '**/secret.yaml'` 옵션을 명시하여, 누군가의 실수로 코드가 커밋되더라도 ArgoCD가 이를 배포 대상에서 완전히 격리하도록 이중으로 방어했습니다. (Gemini API Key와 MySQL 비밀번호 등은 `kubectl`을 통해 수동으로 안전하게 주입합니다.)
 * **동기화 옵션 최적화:** 배포 매니페스트에 `CreateNamespace=true`와 `ApplyOutOfSyncOnly=true` 옵션을 선언하여, 초기 배포 시 네임스페이스 자동 생성의 편의성을 챙기고, 이후에는 변경된 리소스만 선택적으로 적용하도록 시스템 오버헤드를 줄이는 효율적인 배포 환경을 구성했습니다.
