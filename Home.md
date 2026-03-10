@@ -26,5 +26,5 @@
 * **[📈 Scenario & Testing](Scenario-and-Testing):** 파드 삭제부터 워커 노드 셧다운까지의 K8s HA 장애 복구 시나리오와, k6를 활용해 HPA 자동 스케일 아웃 동작을 정량적으로 입증한 부하 테스트 리포트입니다.
 * **[🔥 Troubleshooting](Troubleshooting):** AI 프롬프트 누수, BuildKit 인증 장애, 노드 재부팅 시 발생한 CNI 네트워크 데드락 등 인프라 구축 중 마주친 치명적인 에러들과 이를 근본적으로 해결한 회고록입니다.
 
-### 회고 및 성장 (Retrospective)
+### 의사결정 및 피드백 (Decisions & Feedback)
 * **[📝 Meetings & Feedback](Meetings-and-Feedback):** 멘토링과 주간 회의를 통해 받은 날카로운 피드백들(DR 대비, 부하 테스트 타겟 재조정 등)을 실제 아키텍처에 어떻게 반영하며 시스템을 고도화했는지 보여주는 성장 일지입니다.
