@@ -20,7 +20,7 @@
 
 ### 자동화 및 성능 최적화 (Automation & Optimization)
 * **[🚀 CI/CD Pipeline](CI-CD-Pipeline):** Kubeconfig 노출 위험을 없앤 ArgoCD(Pull 방식)의 도입과, 폐쇄망 내부에서 ARM64 호환 이미지를 자체 빌드하는 GitLab Runner(DinD) 기반의 무중단 배포 파이프라인 구조를 파헤칩니다.
-* **[⚡ Performance Improvement](Performance-Improvement):** DB 커넥션 풀 도입을 통한 백엔드 성능 최적화(TPS 95% 향상)는 물론, AI 응답 품질 강화와 데이터 정밀도(UX) 향상까지 아키텍트 관점에서 시스템 성능과 서비스 품질을 동시에 끌어올린 기록입니다.
+* **[⚡ Performance Improvement](Performance-Improvement):** DB 커넥션 풀 도입을 통한 백엔드 성능 최적화(TPS 95% 향상)부터, AI 응답 품질 강화와 데이터 정밀도(UX) 향상까지 아키텍트 관점에서 시스템의 성능과 서비스 품질을 동시에 끌어올린 기록입니다.
 ### 검증 및 문제 해결 (Testing & Troubleshooting)
 * **[📈 Scenario & Testing](Scenario-and-Testing):** 파드 삭제부터 워커 노드 셧다운까지의 K8s HA 장애 복구 시나리오와, k6를 활용해 HPA 자동 스케일 아웃 동작을 정량적으로 입증한 부하 테스트 리포트입니다.
 * **[🔥 Troubleshooting](Troubleshooting):** AI 프롬프트 누수, BuildKit 인증 장애, 노드 재부팅 시 발생한 CNI 네트워크 데드락 등 인프라 구축 중 마주친 치명적인 에러들과 이를 근본적으로 해결한 회고록입니다.
