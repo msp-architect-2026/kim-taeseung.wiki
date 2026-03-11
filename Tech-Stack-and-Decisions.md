@@ -21,7 +21,7 @@
 <img src="https://img.shields.io/badge/Ubuntu_22.04-E95420?style=for-the-badge&logo=ubuntu&logoColor=white"> <img src="https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white"> <img src="https://img.shields.io/badge/MetalLB-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white"> <img src="https://img.shields.io/badge/NGINX-009639?style=for-the-badge&logo=nginx&logoColor=white"> <img src="https://img.shields.io/badge/Ansible-EE0000?style=for-the-badge&logo=ansible&logoColor=white">
 
 ### 5. 🚀 CI/CD & Testing
-<img src="https://img.shields.io/badge/GitLab-FC6D26?style=for-the-badge&logo=gitlab&logoColor=white"> <img src="https://img.shields.io/badge/ArgoCD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white"> <img src="https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white"> <img src="https://img.shields.io/badge/k6-7D64FF?style=for-the-badge&logo=k6&logoColor=white">
+<img src="https://img.shields.io/badge/GitLab-FC6D26?style=for-the-badge&logo=gitlab&logoColor=white"> <img src="https://img.shields.io/badge/ArgoCD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white"> <img src="https://img.shields.io/badge/k6-7D64FF?style=for-the-badge&logo=k6&logoColor=white">
 
 <br>
 
@@ -31,8 +31,7 @@
 
 ### ⚛️ React.js + Vite + Tailwind CSS
 * **🛑 직면한 문제:** 전통적인 Webpack(CRA) 방식은 모듈이 많아질수록 빌드 속도가 현저히 느려져 CI/CD 파이프라인의 전체 배포 시간을 지연시켰으며, 별도의 CSS 파일 관리는 개발 생산성을 떨어뜨렸습니다.
-* **⚖️ 대안 비교:** 
-  * 빌드 도구: Webpack(무거움) vs. **Vite(네이티브 ESM 기반, 극강의 속도)**
+* **⚖️ 대안 비교:** * 빌드 도구: Webpack(무거움) vs. **Vite(네이티브 ESM 기반, 극강의 속도)**
   * 스타일링: Vanilla CSS(파일 분리) vs. **Tailwind CSS(유틸리티 클래스 직관적 조립)**
 * **🎯 의사결정:** 콜드 스타트와 도커 이미지 빌드 속도를 극단적으로 끌어올리기 위해 차세대 빌드 툴인 `Vite`를 채택하고, 런타임 오버헤드가 없는 `Tailwind CSS`를 `React`에 결합했습니다.
 * **💎 창출 가치:** **"CI/CD 파이프라인의 프론트엔드 빌드 시간을 획기적으로 단축하여 배포 주기를 앞당기고, 군더더기 없는 가벼운 반응형 UI를 사용자에게 빠르게 제공"**
@@ -43,8 +42,7 @@
 
 ### 🐍 Python + Flask + Gunicorn (WSGI)
 * **🛑 직면한 문제:** AI(Gemini) API 연동에 최적화된 언어가 필요했으며, 한 번에 하나의 요청만 처리하는 기본 개발용 서버로는 트래픽 급증을 감당할 수 없었습니다.
-* **⚖️ 대안 비교:** 
-  * 프레임워크: Spring Boot/Django(무거움) vs. **Flask(API 중계 최적화, 경량)**
+* **⚖️ 대안 비교:** * 프레임워크: Spring Boot/Django(무거움) vs. **Flask(API 중계 최적화, 경량)**
   * 웹 서버: 내장 Werkzeug vs. **Gunicorn(멀티 워커 프로세스 동시성 처리)**
 * **🎯 의사결정:** 컨테이너의 무게를 줄이기 위해 경량 웹 프레임워크인 `Flask`를 선택하고, 수많은 동시 접속 요청을 분산 처리해 주는 `Gunicorn`을 결합하여 백엔드의 동시성 처리 능력을 확보했습니다.
 * **💎 창출 가치:** **"가벼운 컨테이너로 서버 자원을 아끼면서도, 수백 명의 동시 접속 요청을 다운되지 않고 안정적으로 처리하는 튼튼한 백엔드 구축"**
@@ -120,13 +118,38 @@
 * **🎯 의사결정:** 클러스터 외부의 독립된 가상 머신에 `GitLab Runner`를 설치하고, `Privileged` 모드를 통한 DinD(Docker-in-Docker) 환경을 구성하여 ARM64 호환 도커 이미지를 성공적으로 자체 빌드해 냈습니다.
 * **💎 창출 가치:** **"외부 인터넷이 단절된 폐쇄망 환경에서도, 개발자가 코드를 올리면 알아서 컨테이너 이미지를 구워내는 완벽한 독립형 자동화 공장 구축"**
 
-### 🐙 GitLab CE & ArgoCD & Helm (GitOps)
-* **🛑 직면한 문제:** CI 서버가 클러스터에 배포 권한을 직접 가지면 관리자 키(Kubeconfig)가 노출되는 보안 취약점이 생깁니다.
+### 🐙 GitLab CE & ArgoCD (GitOps)
+* **🛑 직면한 문제:** CI 서버가 클러스터에 배포 권한을 직접 가지면 관리자 키(Kubeconfig)가
+  노출되는 보안 취약점이 생기며, 애플리케이션 매니페스트를 어떻게 패키징하고 관리할지에 대한
+  구조적 고민이 필요했습니다.
 * **⚖️ 대안 비교:**
-  * 배포 방식: Push 방식(CI 서버가 직접 밀어넣음) vs. **Pull 방식(ArgoCD가 내부에서 변동사항을 당겨옴)**
-  * 패키징: 원시 매니페스트(버전 관리 복잡) vs. **Helm(동적 패키지 매니저)**
-* **🎯 의사결정:** 독립된 서버에 `GitLab CE`를 구성하고, 클러스터 내부에서 Git 저장소 상태를 일치시키는 `ArgoCD`, 그리고 매니페스트를 규격화하는 `Helm`을 결합해 완벽한 선언적 GitOps를 달성했습니다.
-* **💎 창출 가치:** **"사람의 개입 없이 무중단으로 코드가 자동 배포되며, 누군가 악의적으로 서버 설정을 지워도 스스로 원상 복구해 내는 마법 같은 인프라 운영 환경 제공"**
+  * 배포 방식: Push 방식(보안 취약) vs. **Pull 방식(ArgoCD, 높은 보안성 및 자동 복구)**
+  * 패키징: Helm(템플릿 추상화) vs. **Raw YAML(K8s 리소스의 명시적 통제 및 이해)**
+* **🎯 의사결정:** 독립된 서버의 `GitLab CE`와 클러스터 내부의 `ArgoCD`를 결합하여 완벽한
+  Pull 방식의 GitOps를 달성했습니다. 매니페스트 패키징 방식으로는 Helm 대신 Raw YAML을
+  채택했는데, 이 결정은 단순한 도구 선택을 넘어 K8s 기본기를 완전히 체득하기 위한
+  의도적인 선택이었습니다. 아래에서 그 이유를 상세히 설명합니다.
+* **💎 창출 가치:** **"사람의 개입 없이 무중단으로 코드가 자동 배포되며, K8s 리소스 구조를
+  날것 그대로 투명하게 통제하는 안전한 인프라 운영 환경 제공"**
+
+> #### 💡 Deep Dive: Helm 대신 순수 K8s 매니페스트(Raw YAML)를 채택한 이유
+>
+> Helm은 `values.yaml`을 활용해 dev/staging/prod 등 다중 환경(Multi-Environment)에
+> 동일한 애플리케이션을 재사용하고 배포할 때 강력한 이점을 제공하는 실무 표준 도구입니다.
+> 하지만 단일 온프레미스 클러스터로 운영되는 본 프로젝트의 환경을 고려할 때, Helm 차트(Chart)를
+> 구성하고 관리하는 것은 오히려 불필요한 오버엔지니어링(Over-engineering)이 될 수 있다고
+> 판단했습니다.
+>
+> 무엇보다 이 결정의 핵심은 '추상화(Abstraction) 이면의 K8s 기본기(Primitives) 장악'에
+> 있습니다. Helm이 편리하게 대신 구성해 주는 Deployment, Service, Ingress, PV/PVC, HPA 등의
+> 리소스 구조와 상호 연결 고리를 날것(Raw) 그대로 작성하고 트러블슈팅해 봄으로써, 클라우드
+> 네이티브 아키텍처의 근간을 완벽하게 이해하고 통제할 수 있는 기술적 기반을 다졌습니다.
+>
+> | 비교 척도 | Raw YAML (✅ 채택) | Helm (미채택) | 아키텍트의 판단 기준 |
+> | :--- | :--- | :--- | :--- |
+> | **아키텍처 가시성** | 모든 리소스 스펙이 직관적으로 100% 노출됨 | 템플릿화되어 렌더링 전까지 내부 구조 파악이 어려움 | 인프라 구조의 완벽한 이해와 멱등성 통제가 최우선 과제임 |
+> | **환경 복잡도** | 단일 클러스터 환경 관리에 최적화됨 | 다중 환경(dev/prod) 분리 및 변수 관리에 강점 | 현재 단일 온프레미스 망이므로 템플릿 재사용의 실익이 적음 |
+> | **유지보수 비용** | 초기 작성 비용은 높으나 직관적인 수정 가능 | 차트(Chart) 구조 및 템플릿 문법 관리 부담 발생 | 프로젝트 규모 대비 불필요한 관리 포인트(Chart) 생성 방지 |
 
 ### 📊 k6 (성능 부하 테스트)
 * **🛑 직면한 문제:** K8s HPA의 동작과 애플리케이션의 한계 지점을 단순히 감이 아닌, TPS와 응답시간 같은 정량적 수치로 증명해야 했습니다.
