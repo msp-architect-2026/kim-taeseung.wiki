@@ -25,7 +25,7 @@
 성능 개선 이력 · 개선 전후 비교
 
 ### [🔥 Troubleshooting](Troubleshooting)
-7가지 핵심 이슈 · 원인 분석 · 해결 과정
+8가지 핵심 이슈 · 원인 분석 · 해결 과정
 
 ### [📝 Meetings & Feedback](Meetings-and-Feedback)
 주간 회의록 · 멘토링 피드백 · 액션 아이템
