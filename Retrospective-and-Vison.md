@@ -1,1 +1,1 @@
-# 💡 Retrospective & Vision (프로젝트 회고 및 향후 비전)
+# 🌟 Retrospective & Vision (프로젝트 회고 및 향후 비전)
