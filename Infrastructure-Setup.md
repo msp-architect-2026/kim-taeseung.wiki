@@ -85,7 +85,7 @@ K8s 클러스터 내부의 MySQL 데이터 영속성을 보장하기 위해, 관
 
 구성된 노드 환경은 일회성 수동 설치로 끝나는 것이 아니라, `k8s-node-recovery.yml` Ansible Playbook을 통해 인프라로서의 코드(IaC) 상태로 엄격하게 관리됩니다.
 
-해당 Playbook은 재난 복구(DR) 시나리오나 노드 재부팅 시 발생하는 인프라 꼬임 현상을 해결하기 위해 다음과 같은 복구 파이프라인을 단일 명령어로 순차 실행합니다.
+해당 Playbook은 재난 복구(DR) 시나리오나 노드 재부팅 시 발생하는 인프라 꼬임 현상을 자동으로 해결할 수 있도록 아래와 같은 복구 파이프라인으로 설계 및 구성되었습니다.
 
 1. **Network Cleanup:** 엉킨 CNI 브릿지 인터페이스 초기화 및 IP 테이블 정리
 2. **Core Component Restart:** K8s DNS(CoreDNS) 및 네트워크 라우팅(kube-proxy) 파드 재시작
