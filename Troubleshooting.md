@@ -152,7 +152,7 @@ CI 파이프라인의 `update-manifest` 잡(Job)이 정상적으로 실행되어
 
 ### 🛠️ 해결책 (Resolution)
 
-* **Ansible Playbook을 통한 자가 치유(Self-healing) 로직 배포:** `k8s-node-recovery.yml` 플레이북을 작성하여, 부팅 시 `containerd` 가동 직전 꼬인 CNI 브릿지와 캐시를 자동 청소하는 `cni-cleanup.service`(Systemd)를 전체 노드에 영구 이식.
+* **Ansible Playbook을 통한 자가 치유(Self-healing) 로직 배포:** `k8s-node-recovery.yml` 플레이북을 구성하여, 부팅 시 `containerd` 가동 직전 꼬인 CNI 브릿지와 캐시를 자동 청소하는 `cni-cleanup.service`(Systemd)를 전체 노드에 영구 이식.
 
 * **Flannel wait 데드락 제거:** 기존에 `kubelet`이 Flannel의 `subnet.env` 파일 생성을 무한 대기하도록 설정한 `10-flannel-wait.conf`를 Ansible로 제거. kubelet ↔ Flannel 간 순환 의존(circular dependency)을 차단하고, `cni-cleanup.service`가 더 안전하게 역할을 대체하도록 개선.
 
