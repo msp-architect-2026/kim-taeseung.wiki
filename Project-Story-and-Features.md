@@ -33,17 +33,19 @@
 
 ### 🚪 [Entry] 닉네임 기반 가상 로그인
 * 서비스 최초 접속 시 닉네임을 입력받아 내부 MySQL 데이터베이스(`users` 테이블)에 등록하고, 이후의 세션을 식별하는 관문 역할을 합니다.
-*  <img width="390" height="399" alt="로그인 화면" src="https://github.com/user-attachments/assets/4153c99f-fa4e-487a-9007-3b329038f9bb" />
+  <img width="390" height="399" alt="로그인 화면" src="https://github.com/user-attachments/assets/4153c99f-fa4e-487a-9007-3b329038f9bb" />
 
 ### 💻 [Main] 탭 기반 사주풀이 & DB 보관함
 * **점진적 정보 공개 (Progressive Disclosure UI):** 사용자의 인지 부하를 줄이기 위해 초기 화면에는 기본 운세만 보여줍니다. 이후 **'✨ 오늘의 프리미엄 사주 풀이 보기'** → **'🌟 2026년 프리미엄 올해 총운 보기'** 버튼을 순차적으로 클릭하도록 유도하여, 장문의 고급 AI 운세가 단계적으로 해금(Unlock)되는 UX 패턴을 구현했습니다.
-* <img width="1073" height="1080" alt="탭 기반 사주 풀이" src="https://github.com/user-attachments/assets/d7a4ac21-c7d9-4f10-a4d5-0c22aaebc464" />
+ <img width="1073" height="1080" alt="탭 기반 사주 풀이" src="https://github.com/user-attachments/assets/d7a4ac21-c7d9-4f10-a4d5-0c22aaebc464" />
+
 * **내 사주 보관함 (Stateful 연동):** 사용자가 발급받은 운세 카드는 클러스터 내부의 MySQL(`fortunes` 테이블)에 영구 저장됩니다. 쿠버네티스 파드가 삭제되거나 기기를 변경해도 닉네임만으로 언제든 데이터를 다시 불러올 수 있는 Stateful 아키텍처의 결과물입니다.
-* <img width="1029" height="1036" alt="사주 보관함" src="https://github.com/user-attachments/assets/18a62d82-1e25-472a-8007-4f04f4841814" />
+ <img width="1029" height="1036" alt="사주 보관함" src="https://github.com/user-attachments/assets/18a62d82-1e25-472a-8007-4f04f4841814" />
 
 ### 🚥 [Header] 인프라 무드등 (Infra Mood Lamp)
 * 백엔드가 K8s API를 호출하여 파드의 실시간 CPU 사용량(millicores) 상태를 파악하고, 이를 대시보드 최상단에 직관적인 이모지(💤 쾌적, 👨‍💻 보통, 🔥 지연)로 대시보드화하여 보여줍니다.
+ <img width="398" height="72" alt="cpu" src="https://github.com/user-attachments/assets/3e17fdc6-0f1f-4068-a8f1-a69ac338201c" />
 
 ### ⚖️ [Footer] 로드밸런싱 시각화 (LB Badge)
 * 현재 사용자의 접속 응답을 처리한 실제 백엔드 파드의 고유 호스트명(예: `fortune-backend-fgx5k`)을 화면 하단에 실시간으로 출력합니다. 새로고침 시 배지의 이름이 바뀌는 것을 통해 K8s 라우팅이 정상 동작함을 증명합니다.
-
+ <img width="382" height="54" alt="응답 파드" src="https://github.com/user-attachments/assets/0fa7d87b-00c9-4946-b25d-2e1ffb6e0158" />
