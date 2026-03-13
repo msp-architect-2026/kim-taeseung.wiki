@@ -551,3 +551,8 @@ prompt = build_prompt(name, birthday, role, birth_time, saju=saju)
 | 4 | 사주풀이 품질 한계 (근거 없는 별점, 직군 무관 풀이) | 명리학 분석 기준 없는 프롬프트 구조 | 십신·일주·일진 기반 분석 지침 및 직군별 맞춤 컨텍스트 주입 | 랜덤 생성 → 명리학 근거 기반 풀이 |
 | 5 | 태어난 시간 정밀도 부족 (시 단위) | 드롭다운 방식의 구조적 한계 | HH:MM 텍스트 직접 입력 + 실시간 유효성 검사 | 24단계 → 1,440단계 (+60배 정밀도) |
 | 6 | 사주팔자 8글자가 요청마다 달라짐 | AI에게 간지 계산을 일임하는 구조 | 백엔드 `calc_saju()` 수학적 계산 후 프롬프트 고정 주입 | AI 즉흥 추론 → 동일 입력 시 항상 동일한 결과 보장 |
+
+
+---
+### 🔗 바로가기
+[← 📋 Scenario & Testing (시스템 시나리오 및 검증)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Scenario-and-Testing) | [목록](Home) | [🔥 Troubleshooting (문제 해결 및 회고) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Troubleshooting)
