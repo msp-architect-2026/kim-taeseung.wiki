@@ -62,3 +62,7 @@
 - [x] (2차 신규 추가) 변경 이력 추적이 가능하도록 Wiki 히스토리 보존 원칙 적용
 - [x] **(3차 신규 추가)** README.md 문서 하단에 '향후 비전 및 프로젝트 회고' 링크 및 섹션 추가
 - [x] **(3차 신규 추가)** 도출된 프로덕트 비전을 포함한 최종 회고(Retrospective & Vision) Wiki 페이지 작성
+
+---
+### 🔗 바로가기
+[← 🔥 Troubleshooting (문제 해결 및 회고)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Troubleshooting) | [목록](Home) | [🌟 Retrospective & Vision (최종 프로젝트 회고 및 향후 비전) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Retrospective-and-Vision)
