@@ -85,3 +85,7 @@ Kube-Fortune 프로젝트는 시스템의 확장성과 장애 격리를 극대�
 **[Phase 2] 엔터프라이즈 구조 (Stateful & LoadBalancer)**
 * 진정한 인프라 역량을 입증하기 위해, 클러스터 내부에 MySQL을 배포하고 `Persistent Volume(PV)`을 마운트하여 파드 재생성 시에도 데이터가 유실되지 않는 견고한 **상태 유지(Stateful) 아키텍처**로 진화했습니다.
 * 구조적 취약점이었던 라우팅은 **MetalLB**를 도입하여 해결했습니다. `NodePort` 대신 가상 IP(VIP)를 할당하는 단일 진입점을 구축함으로써, 노드가 다운되어도 사용자는 동일한 진입점으로 끊김 없이 서비스를 이용할 수 있는 클라우드 수준의 무중단 환경을 완성했습니다.
+
+---
+### 🔗 바로가기
+[← 🛠️ Tech Stack & Decisions (기술 스택 및 선정 배경)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Tech-Stack-and-Decisions) | [목록](Home) | [🖥️ Infrastructure Setup (클러스터 구성 및 환경 명세) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Infrastructure-Setup)
