@@ -113,7 +113,7 @@
 ## 5. 배포 자동화 및 검증 (CI/CD & Testing)
 
 ### 🏃‍♂️ GitLab Runner (Docker Executor & DinD)
-* **🛑 직면한 문제:** 퍼블릭 클라우드(GitHub Actions)를 사용할 수 없는 폐쇄망 환경에서, 자체적으로 도커 이미지를 빌드할 인프라가 필요했습니다.
+* **🛑 직면한 문제:** 퍼블릭 클라우드(GitHub Actions)를 사용할 수 없는 환경에서, 자체적으로 도커 이미지를 빌드할 인프라가 필요했습니다.
 * **⚖️ 대안 비교:** 퍼블릭망 CI(보안 및 통신 제약) vs. **GitLab Runner(온프레미스 자체 구축)**
 * **🎯 의사결정:** 클러스터 외부의 독립된 가상 머신에 `GitLab Runner`를 설치하고, `Privileged` 모드를 통한 DinD(Docker-in-Docker) 환경을 구성하여 ARM64 호환 도커 이미지를 성공적으로 자체 빌드해 냈습니다.
 * **💎 창출 가치:** **"퍼블릭 클라우드 CI(GitHub Actions 등)에 의존하지 않고, 온프레미스 내부에 자체 구축한 GitLab Runner로 컨테이너 이미지를 자동 빌드하는 독립형 CI 파이프라인 구축"**
