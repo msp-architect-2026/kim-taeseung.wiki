@@ -163,4 +163,4 @@ Helm은 `values.yaml`을 활용해 dev/staging/prod 등 다중 환경(Multi-Envi
 
 ---
 ### 🔗 바로가기
-[← 🎯 Project Story & Features (기획 의도 및 주요 서비스)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Project-Story-and-Features) | [목록](Home) | [🏛️ Architecture (아키텍처 설계 및 트래픽 흐름)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Architecture)
+[← 🎯 Project Story & Features (기획 의도 및 주요 서비스)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Project-Story-and-Features) | [목록](Home) | [🏛️ Architecture (아키텍처 설계 및 트래픽 흐름) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Architecture)
