@@ -53,4 +53,4 @@
 
 ---
 ### 🔗 바로가기
-| [목록으로](Home) | [🛠️ Tech Stack & Decisions (기술 스택 및 선정 배경) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Tech-Stack-and-Decisions)
+| [목록](Home) | [🛠️ Tech Stack & Decisions (기술 스택 및 선정 배경) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Tech-Stack-and-Decisions)
