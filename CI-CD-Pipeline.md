@@ -56,3 +56,7 @@
   * **1차 방어:** `.gitignore`에 `k8s/**/secret.yaml`을 등록하여 민감 정보가 Git에 커밋되는 것을 원천 차단했습니다.
   * **2차 방어:** `argocd-app.yaml`에 `exclude: '**/secret.yaml'` 옵션을 명시하여, 누군가의 실수로 코드가 커밋되더라도 ArgoCD가 이를 배포 대상에서 완전히 격리하도록 이중으로 방어했습니다. (Gemini API Key와 MySQL 비밀번호 등은 `kubectl`을 통해 수동으로 안전하게 주입합니다.)
 * **동기화 옵션 최적화:** 배포 매니페스트에 `CreateNamespace=true`와 `ApplyOutOfSyncOnly=true` 옵션을 선언하여, 초기 배포 시 네임스페이스 자동 생성의 편의성을 챙기고, 이후에는 변경된 리소스만 선택적으로 적용하도록 시스템 오버헤드를 줄이는 효율적인 배포 환경을 구성했습니다.
+
+---
+### 🔗 바로가기
+[← 🖥️ Infrastructure Setup (클러스터 구성 및 환경 명세)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Infrastructure-Setup) | [목록](Home) | [📋 Scenario & Testing (시스템 시나리오 및 검증) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Scenario-and-Testing)
