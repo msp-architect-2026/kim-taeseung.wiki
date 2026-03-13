@@ -85,3 +85,7 @@
 1. **DB 단일 장애점(SPOF) 해소 (RDS Multi-AZ / Primary-Replica):** 현재 단일 파드로 운영되는 MySQL의 구조적 한계를 극복하기 위해, 온프레미스 유지 시에는 **MySQL Primary-Replica (StatefulSet)** 구조를 도입하고, 클라우드 마이그레이션 시에는 완전 관리형인 **AWS RDS Multi-AZ**를 연동하여 DB 레이어의 가용성을 극대화할 계획입니다.
 2. **KEDA 기반 이벤트 주도 스케일링 (Event-driven Autoscaling):** HPA의 과도기 지연 시간을 단축하기 위해 **KEDA**를 도입할 예정입니다. 단순 CPU 메트릭을 넘어 HTTP 요청 큐 길이나 메시지 브로커 이벤트를 트리거로 삼아, 트래픽 급증 시 즉각적인 스케일 아웃이 이루어지는 구조로 고도화합니다.
 3. **Secret 동기화 자동화 (External Secrets Operator):** 현재 수동 주입과 Git `.gitignore`로 이중 방어 중인 Secret 관리를 고도화합니다. AWS Secrets Manager와 클러스터 내부의 **External Secrets Operator**를 연동하여, 민감 정보 노출 없이 완전한 선언적 GitOps 보안 파이프라인을 완성할 것입니다.
+
+---
+### 🔗 바로가기
+[← 📝 Meetings & Feedback (회의록 및 피드백)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Meetings-and-Feedback) | [목록](Home) 
