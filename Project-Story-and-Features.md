@@ -49,3 +49,8 @@
 ### ⚖️ [Footer] 로드밸런싱 시각화 (LB Badge)
 * 현재 사용자의 접속 응답을 처리한 실제 백엔드 파드의 고유 호스트명(예: `fortune-backend-fgx5k`)을 화면 하단에 실시간으로 출력합니다. 새로고침 시 배지의 이름이 바뀌는 것을 통해 K8s 라우팅이 정상 동작함을 증명합니다.
  <img width="382" height="54" alt="응답 파드" src="https://github.com/user-attachments/assets/0fa7d87b-00c9-4946-b25d-2e1ffb6e0158" />
+
+
+---
+### 🔗 바로가기
+| [목록으로](Home) | [🛠️ Tech Stack & Decisions (기술 스택 및 선정 배경) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Tech-Stack-and-Decisions)
