@@ -374,3 +374,6 @@ Kube-Fortune 시스템이 다양한 장애 상황에서도 자동으로 복구�
   | 적용 방식 | `k8s/mysql/` StatefulSet 추가 | RDS 엔드포인트 Secret 주입 |
 
 
+---
+### 🔗 바로가기
+[← 🚀 CI/CD Pipeline (배포 자동화 및 GitOps)](https://github.com/msp-architect-2026/kim-taeseung/wiki/CI-CD-Pipeline) | [목록](Home) | [⚡ Performance Improvement (성능 개선 기록) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement)
