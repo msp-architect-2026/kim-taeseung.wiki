@@ -98,4 +98,4 @@ ansible-playbook -i ansible/hosts.ini ansible/k8s-node-recovery.yml
 
 ---
 ### 🔗 바로가기
-[← 🏛️ Architecture (아키텍처 설계 및 트래픽 흐름)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Architecture) | [목록](Home) | [🚀 CI/CD Pipeline (배포 자동화 및 GitOps)] →](https://github.com/msp-architect-2026/kim-taeseung/wiki/CI-CD-Pipeline)
+[← 🏛️ Architecture (아키텍처 설계 및 트래픽 흐름)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Architecture) | [목록](Home) | [🚀 CI/CD Pipeline (배포 자동화 및 GitOps) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/CI-CD-Pipeline)
