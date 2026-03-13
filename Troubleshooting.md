@@ -213,3 +213,8 @@ config=types.GenerateContentConfig(
 이 이슈를 통해 **프롬프트 복잡도와 출력 토큰 버퍼는 함께 설계되어야 한다**는 교훈을 다시 한번 확인했습니다. Issue 1에서 토큰 한계를 경험하고 8192로 상향했음에도, 프롬프트 품질을 끌어올리는 순간 같은 문제가 반복된 것입니다. 프롬프트를 고도화할 때는 반드시 입·출력 토큰 예산을 재산정하는 습관이 필요합니다.
 
 비용 측면에서 Gemini 2.5 Flash는 무료 할당량(일 1,500회, 분당 10,000 출력 토큰) 내에서 운영되므로 `16384` 상향이 과금에 미치는 영향은 없습니다. 실제 과금은 설정값이 아닌 **실제 생성된 토큰 수**를 기준으로 하기 때문입니다. 다만 트래픽이 증가하여 분당 출력 토큰 한도(TPM)에 근접하는 시점이 온다면, PART 3를 별도 요청으로 분리하는 **지연 로딩(Lazy Loading) 구조**로 전환하여 단일 호출당 토큰 소모를 줄이는 방향을 검토할 수 있습니다.
+
+
+---
+### 🔗 바로가기
+[← ⚡ Performance Improvement (성능 개선 기록)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Performance-Improvement) | [목록](Home) | [📝 Meetings & Feedback (회의록 및 피드백) →](https://github.com/msp-architect-2026/kim-taeseung/wiki/Meetings-and-Feedback)
