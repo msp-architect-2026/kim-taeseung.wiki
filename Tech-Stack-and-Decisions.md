@@ -160,3 +160,7 @@ Helm은 `values.yaml`을 활용해 dev/staging/prod 등 다중 환경(Multi-Envi
 * **⚖️ 대안 비교:** JMeter(GUI 기반, 무거운 JVM 리소스 소모) vs. **k6(스크립트 기반, 가볍고 직관적 출력)**
 * **🎯 의사결정:** 시스템 리소스 소모가 적고, 터미널에서 즉시 에러율과 TPS를 확인할 수 있는 JavaScript 기반의 `k6`를 채택했습니다.
 * **💎 창출 가치:** **"500명이 동시에 로그인하는 트래픽 스파이크 상황에서도 단 1건의 에러(0.00%)도 발생하지 않는 탄탄한 시스템임을 숫자로 완벽하게 입증"**
+
+---
+### 🔗 바로가기
+[← 🎯 Project Story & Features (기획 의도 및 주요 서비스)](https://github.com/msp-architect-2026/kim-taeseung/wiki/Project-Story-and-Features) | [목록으로](Home) | [🏛️ Architecture (아키텍처 설계 및 트래픽 흐름)](Architecture)
